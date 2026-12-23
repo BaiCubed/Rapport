@@ -27,7 +27,10 @@
 Say *"like the number two on the hot list"* to your phone. One person means Bilibili, another means Weibo. Most agents open their best guess.
 
 
-https://github.com/user-attachments/assets/8f5875b0-4e8c-4661-9ad7-375588289e19
+
+https://github.com/user-attachments/assets/f84dd867-c8d9-4be4-a412-8bdd9998858f
+
+
 
 
 **Rapport weighs that guess against what it knows about you.** If the risk of a wrong app is high, it asks which one you mean. Your answer becomes a rule for similar requests.
