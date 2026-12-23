@@ -21,14 +21,14 @@ These parts use the test split again. They are exploratory, except for the hypot
 
 | | Date | Content |
 | --- | --- | --- |
-| 1 | 30 Nov | baselines from the literature, two more model families, ablations, sensitivity, wrong and missing answers |
-| 2 | 1 Dec | more seeds for wrong answers, robustness on 2B and 8B, two safeguards for rules, Qwen3-VL-32B |
-| 3 | 9 Dec | keeping the answers with other triggers, budgets for new users, simple predictors, pooled tests |
-| 4 | 16 Dec | how a rule helps, cost at equal success |
-| 5 | 16 Dec | Rapport+, a variant with one extra LLM call |
-| 6 | 22 Dec | ISTAS as a second dataset, with two hypotheses of its own |
-| 7 | 23 Dec | budgets of 80 and 90% on ISTAS, because self-ask asks more often there |
-| 8 | 23 Dec | the baselines of the main table on ISTAS |
+| 1 | 30&nbsp;Nov | baselines from the literature, two more model families, ablations, sensitivity, wrong and missing answers |
+| 2 | 1&nbsp;Dec | more seeds for wrong answers, robustness on 2B and 8B, two safeguards for rules, Qwen3-VL-32B |
+| 3 | 9&nbsp;Dec | keeping the answers with other triggers, budgets for new users, simple predictors, pooled tests |
+| 4 | 16&nbsp;Dec | how a rule helps, cost at equal success |
+| 5 | 16&nbsp;Dec | Rapport+, a variant with one extra LLM call |
+| 6 | 22&nbsp;Dec | ISTAS as a second dataset, with two hypotheses of its own |
+| 7 | 23&nbsp;Dec | budgets of 80 and 90% on ISTAS, because self-ask asks more often there |
+| 8 | 23&nbsp;Dec | the baselines of the main table on ISTAS |
 
 **ISTAS.** Keeping the answers helps new users: +3.23 points of first-app accuracy [1.88, 4.63]. Rapport is ahead of self-ask with the full history: +3.24 [1.04, 5.29]. Both read at the ask rate of self-ask and averaged over the models that reach it. The second one needs the budgets of addition 7. [All questions](results.md#istas-the-questions-registered-beforehand-in-points-of-first-app-accuracy).
 

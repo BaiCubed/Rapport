@@ -35,13 +35,13 @@ To train your own, collect decisions whose right app you know:
 from rapport import Example, Ranker, candidates
 
 examples = []
-for d in decisions:                                        # memory: as it was before the request
+for d in decisions:                      # memory: as it was before the request
     found = candidates(d.memory, d.request, d.app, d.sure, d.time, d.place)
     right = [d.memory.same_app(app, d.wanted) for app in found.apps]
     examples.append(Example(d.user, found, right))
     # for new users, add the same request with d.memory.last(3) and Example(..., last=3)
 
-Ranker.fit(examples).save("mine.json")                     # Assistant(..., ranker="mine.json")
+Ranker.fit(examples).save("mine.json")   # Assistant(..., ranker="mine.json")
 ```
 
 Few people are enough. Trained on 10% of them, a ranker loses 0.4 to 1.7 points of first-app accuracy when 20% of the requests are asked ([table](results.md#how-many-users-the-ranker-needs-validation-split-tested-on-users-it-has-not-seen)).
@@ -83,7 +83,8 @@ me.memory.save("me.json")
 me = Assistant(Memory.load("me.json", embedder=QwenEmbedder()))
 
 for rule in me.memory.rules:
-    print(rule)         # For a request like 'Navigate to the airport' the user chose Amap (confirmed ...)
+    print(rule)
+    # For a request like 'Navigate to the airport' the user chose Amap (confirmed ...)
 me.memory.forget(rule)  # also works for an episode
 ```
 

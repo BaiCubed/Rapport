@@ -30,13 +30,13 @@ The agent proposes one app. The memory adds the apps of the ten most similar epi
 
 ## 3. Risk
 
-A logistic model gives every candidate $a$ the probability to be the right app ([`ranker.py`](../src/rapport/ranker.py)):
+A logistic model gives every candidate $a$ the probability to be the right app ([`ranker.py`](../src/rapport/ranker.py)). There are two of them. One is for memories of 40 episodes and more. The other also saw histories cut to the last 3 and 10 episodes and is used for shorter memories. Both were trained on decisions of other people. In our tests a person is always scored by a model that never saw this person.
+
+The best candidate is the choice, and its risk is the chance of being wrong:
 
 ```math
 p(a) = \sigma(w^\top x_a + b), \qquad \hat a = \arg\max_a p(a), \qquad r = 1 - p(\hat a)
 ```
-
-There are two of them. One is for memories of 40 episodes and more. The other also saw histories cut to the last 3 and 10 episodes and is used for shorter memories. Both were trained on decisions of other people. In our tests a person is always scored by a model that never saw this person.
 
 ## 4. Open or ask
 

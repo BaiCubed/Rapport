@@ -60,7 +60,7 @@ if turn.ask:
 open_app(turn.app)
 me.finish(turn)                                 # 4. the finished task joins the memory
 
-me.memory.save("me.json")                       # plain JSON: read it, edit it, delete from it
+me.memory.save("me.json")                       # plain JSON that you can read and edit
 ```
 
 [`examples/quickstart.py`](examples/quickstart.py) runs as it is. [`examples/ask_a_vlm.py`](examples/ask_a_vlm.py) talks to a vision-language model on your own server. [Use it with your agent](docs/your-agent.md) explains confidence, budgets and training for another model.

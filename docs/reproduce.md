@@ -10,7 +10,7 @@ rapport reproduce                    # every table
 rapport reproduce --list             # their names
 rapport reproduce main evolution     # only these two
 rapport reproduce --markdown         # the page docs/results.md
-python assets/src/draw.py            # the pictures of the README; needs pip install -e ".[figures]"
+python assets/src/draw.py            # the pictures; needs pip install -e ".[figures]"
 ```
 
 Every number is computed from `artifacts/`: success, ask rates, intervals and tests. The tests in `tests/test_paper.py` compare them with the paper.
@@ -37,9 +37,12 @@ rapport run rapport@30 self-ask --model Qwen/Qwen3-VL-8B-Instruct --ranker qwen3
 For ISTAS, replace `--fingertip …` by `--istas data/istas.json` and train the ranker on its validation split first:
 
 ```bash
-rapport fit --istas data/istas.json --personalalign data/PersonalAlign --out runs/istas/ranker.json
-rapport run rapport@30 personal-rag --istas data/istas.json --personalalign data/PersonalAlign \
-    --ranker runs/istas/ranker.json --out runs/istas/qwen3-vl-4b
+rapport fit --istas data/istas.json --personalalign data/PersonalAlign \
+    --out runs/istas/ranker.json
+
+rapport run rapport@30 personal-rag --istas data/istas.json \
+    --personalalign data/PersonalAlign --ranker runs/istas/ranker.json \
+    --out runs/istas/qwen3-vl-4b
 ```
 
 ### Names of methods
