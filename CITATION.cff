@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: If you use Rapport, please cite the paper.
+title: "Rapport"
+type: software
+license: MIT
+version: 1.0.0
+authors:
+  - name: Anonymous
+preferred-citation:
+  type: article
+  title: "From Stranger to Confidant: Self-Evolving Personal GUI Agents that Grow with Their Users"
+  authors:
+    - name: Anonymous
+  year: 2026
+  notes: Under review

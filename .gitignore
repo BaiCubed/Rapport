@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+.DS_Store
+
+# downloads and own runs
+/data/
+/runs/
+/memory.json
+/me.json

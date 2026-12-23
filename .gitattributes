@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.npz binary
+*.ttf binary
+
+# written by scripts: collapsed in diffs
+docs/results.md linguist-generated
+assets/*.svg linguist-generated
