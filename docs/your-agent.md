@@ -52,8 +52,8 @@ Few people are enough. Trained on 10% of them, a ranker loses 0.4 to 1.7 points 
 
 | Budget | Long history | 3 past tasks | 3 past tasks, `budgets="cold3"` |
 | --- | --- | --- | --- |
-| 20% | 9% | 55% | 16% |
-| 40% | 25% | 73% | 36% |
+| 20% | 8% | 42% | 13% |
+| 40% | 25% | 63% | 27% |
 
 So load `budgets="cold3"` for a new user, `"cold10"` after about ten tasks and the default after about forty.
 
@@ -74,7 +74,7 @@ The default embedder compares characters and needs no download. It finds similar
 
 ## When answers may be wrong
 
-A wrong answer is kept like a right one. In our tests with the 4B agent and 20% wrong answers, the gain from keeping them was gone. Two switches exist, `Memory(newest_wins=True)` and `Memory(min_count=2)`. Neither helped reliably ([table](results.md#wrong-and-missing-answers-averaged-over-three-seeds-qwen3-vl-4b)). It is better to let people see and delete rules.
+A wrong answer is kept like a right one. In our tests with the 4B agent and 10 to 30% wrong answers, new users still gained about 3 points, because finished tasks join the memory with the app that was really used. A wrong rule stays until it is deleted. Two switches exist, `Memory(newest_wins=True)` and `Memory(min_count=2)`. Neither helped reliably ([table](results.md#wrong-and-missing-answers-averaged-over-three-seeds-qwen3-vl-4b)). It is better to let people see and delete rules.
 
 ## The memory file
 

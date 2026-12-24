@@ -35,7 +35,7 @@ The loader ([`androidintent.py`](../src/rapport/bench/androidintent.py)) turns t
 
 ### Rewritten requests
 
-In the recorded runs, a local language model (Qwen3-VL-32B) had rewritten most finished requests before they entered the memory, and had added short notes on preferences. Of the 15,528 episodes in history and validation, 2,716 kept the user's words. The rewritten texts come from the logs of real people, so they are not included here. Without them the memory holds the original requests, and results will differ a little.
+In the recorded runs, a local language model (Qwen3-VL-32B) had rewritten most finished requests before they entered the memory, and had added short notes on preferences. Of the 15,528 episodes in history and validation, 2,716 kept the user's words, and 189 of the 775 in the test split. The rewritten texts come from the logs of real people, so they are not included here. Without them the memory holds the original requests, and results will differ a little.
 
 To use your own, pass `--rewrites FILE` with one JSON object per line:
 
@@ -54,6 +54,6 @@ To use your own, pass `--rewrites FILE` with one JSON object per line:
 
 ## What `artifacts/` holds
 
-The outcomes of 2,334 runs as numbers: per episode whether the method asked, whether the first app was right, whether a rule matched, and how many tokens it used. People and episodes are running numbers. There are no requests, app names, places or dates. [`records.py`](../src/rapport/reproduce/records.py) reads them.
+The outcomes of 2,138 runs as numbers: per episode whether the method asked, whether the first app was right, whether a rule matched, and how many tokens it used. People and episodes are running numbers. There are no requests, app names, places or dates. Runs that are no longer used are in [`superseded`](../artifacts/superseded). [`records.py`](../src/rapport/reproduce/records.py) reads them.
 
 The week of `rapport demo` is made up. Only its first request comes from AndroidIntent: it is the translated example of the paper.

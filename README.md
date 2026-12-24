@@ -26,12 +26,9 @@
 
 Say *"like the number two on the hot list"* to your phone. One person means Bilibili, another means Weibo. Most agents open their best guess.
 
-
-
 https://github.com/user-attachments/assets/f84dd867-c8d9-4be4-a412-8bdd9998858f
 
-
-
+<sub>The film shows our first runs. The numbers below are from the [corrected runs](docs/preregistration.md#a-correction).</sub>
 
 **Rapport weighs that guess against what it knows about you.** If the risk of a wrong app is high, it asks which one you mean. Your answer becomes a rule for similar requests.
 
@@ -95,30 +92,30 @@ Real phone logs of 82 people from [AndroidIntent](https://github.com/JiuTian-VL/
 <p><picture>
   <source media="(max-width: 600px)" srcset="assets/start-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/start-dark.svg">
-  <img src="assets/start-light.svg" width="100%" alt="New users. The same agent opens the right app for 42 to 49 percent of the requests when it knows three past tasks, and for 68 to 75 percent with the full history. With three past tasks and Rapport, which asks about 36 to 39 percent of the requests, it is 76 to 79 percent.">
+  <img src="assets/start-light.svg" width="100%" alt="New users. The same agent opens the right app for 40 to 48 percent of the requests when it knows three past tasks, and for 67 to 75 percent with the full history. With three past tasks and Rapport, which asks about 27 to 30 percent of the requests, it is 78 to 83 percent.">
 </picture></p>
 
-With three past tasks, the agent opens the right app for 42 to 49% of the requests. With the full history it is 68 to 75%. Rapport, with a budget of 40%, asks a new user about 36 to 39% of the requests and gets 76 to 79% right. An answered request counts as right.
+With three past tasks, the agent opens the right app for 40 to 48% of the requests. With the full history it is 67 to 75%. Rapport, with a budget of 40%, asks a new user about 27 to 30% of the requests and gets 78 to 83% right. An answered request counts as right.
 
 ### Keeping the answers
 
 <p><picture>
   <source media="(max-width: 600px)" srcset="assets/keep-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/keep-dark.svg">
-  <img src="assets/keep-light.svg" width="100%" alt="Left: success is higher with kept answers in 23 of 23 pairs of trigger and model, by 1.39 points on average. Right: with kept answers, self-ask asks about 9 to 14 percentage points fewer of all requests on 6 models.">
+  <img src="assets/keep-light.svg" width="100%" alt="Left: success is higher with kept answers in 12 of 12 pairs of trigger and model, by 3.11 points on average. Right: an agent that keeps nothing asks again about 56 percent of the similar requests, Rapport about 7 percent.">
 </picture></p>
 
-Keeping the answers as rules helps every trigger we tried, not only ours: +1.39 points of success for new users (95% interval 0.95 to 1.84), with a gain for 68 of 82 people.
+Keeping the answers and the finished tasks helps every trigger we tried, not only ours: +3.11 points of success for new users (95% interval 2.39 to 3.89), with a gain for 70 of 82 people. Most of it comes from the answers: writing only the answered tasks into the memory gives +2.96. The rules add little success on top, but they save the user repeated questions.
 
 ### Choosing when to ask
 
 <p><picture>
   <source media="(max-width: 600px)" srcset="assets/ask-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/ask-dark.svg">
-  <img src="assets/ask-light.svg" width="100%" alt="Left: success of Rapport rises from 50.1 to 59.2 percent as it may ask more often. At the same ask rate it matches the methods that ask the LLM about itself. Right: 3.4 thousand tokens for the first step with Rapport, 4.8 to 20.6 thousand with the others.">
+  <img src="assets/ask-light.svg" width="100%" alt="Left: success of Rapport rises from 50.3 to 59.5 percent as it may ask more often. At the same ask rate it matches the methods that ask the LLM about itself. Right: 3.4 thousand tokens for the first step with Rapport, 4.7 to 20.4 thousand with the others.">
 </picture></p>
 
-With the full history and over six models, Rapport is 1.35 points ahead of self-ask (95% interval 0.53 to 2.16). It matches P(True) and KnowNo, which ask the LLM about its own answer, and saves that extra call.
+With the full history and over three model sizes, Rapport is 1.78 points ahead of self-ask (95% interval 0.69 to 2.87). It matches P(True) and KnowNo, which ask the LLM about its own answer, and saves that extra call.
 
 ### A second log
 
@@ -130,7 +127,7 @@ With the full history and over six models, Rapport is 1.35 points ahead of self-
 
 1,658 mobile searches of 76 people from [ISTAS](https://github.com/aliannejadi/istas), in English. Prompts and settings stay the same, only the ranker is fitted again, on other people's searches.
 
-All 33 tables, with intervals and tests: [docs/results.md](docs/results.md).
+All 34 tables, with intervals and tests: [docs/results.md](docs/results.md).
 
 ## Reproduce
 
@@ -146,7 +143,7 @@ rapport reproduce main evolution  # or only some; --list shows all names
 - [`src/rapport`](src/rapport): the method, with memory, features, ranker and assistant
 - [`src/rapport/bench`](src/rapport/bench): the benchmark, with both datasets, the phone agent and 17 methods
 - [`src/rapport/reproduce`](src/rapport/reproduce): the statistics and every table
-- [`artifacts`](artifacts): the outcomes of 2,334 recorded runs, as numbers
+- [`artifacts`](artifacts): the outcomes of 2,138 recorded runs, as numbers
 - [`assets/src`](assets/src): the code that draws the pictures of this page
 - [`docs`](docs): [method](docs/method.md) · [your agent](docs/your-agent.md) · [data](docs/data.md) · [reproduce](docs/reproduce.md) · [results](docs/results.md) · [pre-registration](docs/preregistration.md)
 
@@ -155,7 +152,7 @@ rapport reproduce main evolution  # or only some; --list shows all names
 - **It is a replay.** The logs are real, the answers are simulated, and nobody used the agent live.
 - **Only the first step is personal.** Rapport chooses the app. The steps inside the app are the agent's own.
 - **New users are asked more often than the budget says**, unless you load the [thresholds made for them](docs/your-agent.md#how-often-may-it-ask).
-- **What carried over.** In the recorded test runs on AndroidIntent, only the answers carried over to later requests. Finished tasks did not join the memory, for any method. On ISTAS both did.
+- **Three model sizes.** The results on AndroidIntent are for Qwen3-VL 2B, 4B and 8B. An error in the first runs was [corrected](docs/preregistration.md#a-correction) and these three were run again.
 - **Your memory stays with you.** It is a file on your machine. The recorded outcomes in this repository are numbers only, without requests, app names, places or dates.
 
 ## Citation

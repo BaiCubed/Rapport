@@ -51,7 +51,7 @@ def test_other_words_of_the_readme():
     """Claims without a number."""
     pooled = {row[0]: row[2] for row in table("evolution") if row[0].endswith(", pooled")}
     assert all(gain.significant and gain.value > 0 for gain in pooled.values())  # every trigger gains from kept answers
-    near = {row[0]: row[1:] for row in table("main") + table("backbones") if row[0] in ("P(True)", "KnowNo")}
+    near = {row[0]: row[1:] for row in table("against-all") if row[0] in ("P(True)", "KnowNo")}
     assert not any(cell.significant for row in near.values() for cell in row if isinstance(cell, results.Gain))  # it matches them
 
 

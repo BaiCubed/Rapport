@@ -77,7 +77,7 @@ InquireMobile, VeriOS, HIM-Agent, Mobile-Agent-E and Agent Workflow Memory were 
 
 ## A new run will not give identical numbers
 
-- **What carried over.** In the recorded test runs on AndroidIntent, finished episodes did not join the memory; only the answers carried over, for all methods alike. `rapport run --answers-only` does the same. Without the switch, finished episodes join as described in the paper.
+- **Answers only.** `rapport run --answers-only` keeps finished episodes out of the memory. The first test runs on AndroidIntent did this [by mistake](preregistration.md#a-correction); the recorded ones do not.
 - **Wording of past requests.** Most were [rewritten](data.md#rewritten-requests) in the recorded runs.
 - **Examples in the prompt.** The recorded runs used three format examples from the prompt of another paper. Here are three neutral ones of our own; `--examples FILE` replaces them.
 - **Software.** The recorded runs used Python 3.10, vLLM 0.31.0, PyTorch 2.13.0, Transformers 5.17.0 and Sentence Transformers 6.3.0 on NVIDIA A40 GPUs.

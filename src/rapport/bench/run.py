@@ -117,8 +117,8 @@ def run(
 
     ranker: backbone name or file of the agent-memory ranker (for Rapport).
     validation: returns the validation records of a method that never asks; thresholds of the other scores need them.
-    answers_only: keep the answers but do not add finished episodes to the memory, as in the recorded runs on the
-        AndroidIntent test split.
+    answers_only: keep the answers but do not add finished episodes to the memory, as in the first,
+        superseded runs on the AndroidIntent test split.
     wrong, unanswered: shares of the questions to which the simulated user gives a wrong app or no answer.
     """
     plan, rng = method(name), random.Random(f"{name}-{seed}")

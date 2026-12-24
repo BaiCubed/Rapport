@@ -92,7 +92,7 @@ def start(theme: str) -> None:
     asks = f"Rapport asks about {span(values.pop('asked'))}% of them"
     title, sub = "Questions close the gap for a new user", "first app right, % of requests"
     size = (104, 24, 44, 88) if wide else (4, 20, 58, 134)
-    panel = Panel(p, 1, 0, p.w - 2, title, f"{sub}; {asks}" if wide else sub, 38 if wide else 40, 80, *size)
+    panel = Panel(p, 1, 0, p.w - 2, title, f"{sub}; {asks}" if wide else sub, 36, 86, *size)
     if not wide:
         p.text(1, 50, asks, 13, "ink2")
     names, colors = values.pop("names"), ("others", "ink", "ours")
@@ -118,7 +118,7 @@ def start(theme: str) -> None:
 def pairs(p: Picture, x, y, w) -> None:
     rows = results.evolution().rows
     title, sub = "Keeping the answers helps every way of asking", "gain in success (CSR) for new users, in points"
-    panel = Panel(p, x, y, w, title, sub, -0.4, 2.6, 92, 60, 32, 82)
+    panel = Panel(p, x, y, w, title, sub, -0.4, 5.3, 92, 60, 32, 82)
     top, bottom = panel.line(0) - 18, panel.line(len(results.TRIGGERS)) + 18
     p.line(panel.at(0), top, panel.at(0), bottom, "ink3", 1.4)
     p.text(panel.at(0), top - 6, "no gain", 12.5, "ink2", anchor="middle")
@@ -126,7 +126,7 @@ def pairs(p: Picture, x, y, w) -> None:
     for i, name in enumerate(names):
         pooled = next(row[2] for row in rows if row[0] == f"{name}, pooled")
         color, last = "ours" if name in ("Rapport", "All") else "others", name == "All"
-        panel.label(i, "all 23 pairs" if last else name, bold=color == "ours")
+        panel.label(i, f"all {len(results.evolution_cells())} pairs" if last else name, bold=color == "ours")
         for trigger, _, g, *_ in rows:
             if trigger == name:
                 p.circle(panel.at(g.value), panel.line(i), 4.6, color, more='fill-opacity=".5"')
@@ -135,11 +135,14 @@ def pairs(p: Picture, x, y, w) -> None:
         p.text(x + w, panel.line(i) + 5, signed(pooled.value, 2), 14, "ink", BOLD, "end")
 
 
-def fewer(p: Picture, x, y, w) -> None:
-    table = results.self_ask_evolution()
-    panel = Panel(p, x, y, w, "Self-ask needs fewer questions", "requests it asks about, % of all", 56, 92, right=30, row=28)
-    for i, (name, kept, frozen, *_) in enumerate(table.rows):
-        panel.pair(i, name, frozen, kept, "{:.0f}", ("others", "ours"), ("not kept", "kept"))
+def again(p: Picture, x, y, w) -> None:
+    panel = Panel(p, x, y, w, "Fewer repeated questions", "similar requests asked about again, %", 0, 62, 132, 34, 32, 64)
+    labels = "nothing kept", "answers as rules", "answered tasks", "all finished tasks", "tasks and rules"
+    for i, (label, row) in enumerate(zip(labels, results.repeats().rows, strict=True)):
+        ours, a, b = i == len(labels) - 1, panel.at(0), panel.at(row[-1])
+        panel.label(i, label, bold=ours)
+        p.rect(a, panel.line(i) - 8, b - a, 16, 3, "ours" if ours else "others")
+        p.text(b + 8, panel.line(i) + 4.8, f"{row[-1]:.0f}", 13.5, "ink" if ours else "ink2", BOLD)
 
 
 def diamond(p: Picture, x, y, r, color) -> None:
@@ -162,12 +165,12 @@ def curve(p: Picture, x, y, w, h=246) -> None:
         p.text(ax(v), top + h + 17, f"{v}%", 12.5, "ink2", anchor="middle")
     r = runs(FOUR)
     silent = ("mobile-agent-e", "personal-rag", "memorybank", "him-agent", "generative-agents", "user-profile", "awm")
-    asking = {"random": "random asking", "two-path": "two-path check", "procot": "ProCoT"}
-    asking |= dict.fromkeys(("confidence", "self-ask", "inquire-mobile", "verios", "clam"), "")
+    asking = {"random": "random asking", "procot": "two-path check, ProCoT"}
+    asking |= dict.fromkeys(("two-path", "confidence", "self-ask", "inquire-mobile", "verios", "clam"), "")
     for method in (*silent, *asking):
         a, b = ax(r[method].ask_rate), ay(r[method].csr.mean())
         p.circle(a, b, 5.5, "others", "page", 1.6)
-        p.text(a + 11, b + 4.6, asking.get(method, ""), 13, "ink2")
+        p.text(a + 11, b + (12 if method == "procot" else 4.6), asking.get(method, ""), 13, "ink2")
     rate = r["self-ask"].ask_rate
     for method in ("p-true", "knowno", "semantic-entropy", "verbalized"):
         p.circle(ax(rate), ay(r.at(method, rate).csr.mean()), 5.5, "others", "page", 1.6)
@@ -252,11 +255,11 @@ def keep_words() -> str:
     rows = results.evolution().rows
     gains = [row[2].value for row in rows if "pooled" not in row[0]]
     mean = next(row[2].value for row in rows if row[0] == "All, pooled")
-    fewer_by = [-row[3] for row in results.self_ask_evolution().rows]
+    asked = [row[-1] for row in results.repeats().rows]
     return (
         f"Left: success is higher with kept answers in {sum(g > 0 for g in gains)} of {len(gains)} pairs of trigger and model, "
-        f"by {mean:.2f} points on average. Right: with kept answers, self-ask asks about {span(fewer_by)} percentage points "
-        f"fewer of all requests on {len(fewer_by)} models."
+        f"by {mean:.2f} points on average. Right: an agent that keeps nothing asks again about {asked[0]:.0f} percent of the similar "
+        f"requests, Rapport about {asked[-1]:.0f} percent."
     )
 
 
@@ -280,7 +283,7 @@ def istas_words() -> str:
     )
 
 
-keep = _two("keep", keep_words, pairs, fewer, (440, 40, 232), (232, 232))
+keep = _two("keep", keep_words, pairs, again, (440, 40, 232), (232, 232))
 ask = _two("ask", ask_words, curve, tokens, (506, 30, 318), (318, 266))
 
 assert len(BACKBONES) == 6 and len(results.second_dataset_gains().rows) == 9

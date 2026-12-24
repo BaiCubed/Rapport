@@ -10,6 +10,7 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache, lru_cache
+from itertools import pairwise
 
 import numpy as np
 
@@ -19,10 +20,6 @@ from .records import BACKBONES, QWEN, Runs, episodes, folder, runs, second_datas
 from .stats import Gain, auroc, calibration_error, gain, holm
 
 RESULTS: dict[str, Callable[[], Table]] = {}
-ANSWERS_ONLY = (
-    "In the recorded runs on the AndroidIntent test split only the answers carried over; finished episodes did not join the memory. "
-    "Rows about memory growth therefore compare equal memories and say nothing about growth."
-)
 PARTS = {  # headings of the page, by the first result below them
     "cold-start": "New users",
     "main": "Users with a long history",
@@ -100,8 +97,9 @@ def versus(r: Runs, ours: str | list[str], other: str | list[str], at: str | flo
 
 
 def _difference(r: Runs, ours: str | list[str], other: str | list[str], rate: float, metric: str) -> np.ndarray | None:
-    """Per user."""
-    a, b = r.at(ours, rate), r.at(other, rate)
+    """Per user. For new users, the budgets calibrated on short histories count too."""
+    wide = lambda m: r.budgets(m, f"{m}.cold-budget") if isinstance(m, str) and f"{m}.cold-budget@40" in r else m  # noqa: E731
+    a, b = r.at(wide(ours), rate), r.at(wide(other), rate)
     return getattr(a, metric) - getattr(b, metric) if a and b else None
 
 
@@ -139,7 +137,7 @@ def evolution_cells() -> dict[tuple[str, str], np.ndarray]:
     """Per-user gain from keeping the answers, for every trigger and backbone whose ask rates can be matched."""
     cells = {}
     for trigger in TRIGGERS:
-        for b in BACKBONES:
+        for b in QWEN:
             r, rate = runs(b), runs(b)[COLD].ask_rate
             kept, frozen = (r.at(m, rate) for m in _evolving(r, trigger))
             if kept and frozen:
@@ -149,7 +147,7 @@ def evolution_cells() -> dict[tuple[str, str], np.ndarray]:
 
 @result("evolution", "Keeping the answers: evolving minus frozen, new users with three past episodes")
 def evolution() -> Table:
-    """The forest plot: 23 trigger-backbone pairs and the estimates pooled over users."""
+    """The forest plot: 12 trigger-backbone pairs and the estimates pooled over users."""
     cells = evolution_cells()
     row = lambda name, model, g: (name, model, g, g.interval, g.p, g.better, g.worse)  # noqa: E731
     rows = [row(t, BACKBONES[b], gain(d, runs(b)[COLD].ask_rate)) for (t, b), d in cells.items()]
@@ -163,23 +161,64 @@ def evolution() -> Table:
 @result("self-ask-evolution", "Keeping the answers under self-ask: fewer questions at about the same success")
 def self_ask_evolution() -> Table:
     rows = []
-    for b in BACKBONES:
+    for b in QWEN:
         kept, frozen = runs(b)[COLD], runs(b)[f"{COLD}.frozen"]
         csr = float(kept.csr.mean() - frozen.csr.mean())
         rows.append((BACKBONES[b], kept.ask_rate, frozen.ask_rate, kept.ask_rate - frozen.ask_rate, csr))
     return Table(("Backbone", "Asked %, evolving", "Asked %, frozen", "Points", "CSR change"), rows)
 
 
-@result("repeats", "Asked again: requests that repeat one the user already answered (Qwen3-VL-4B, three past episodes)")
-def repeats() -> Table:
-    r, rows = runs("qwen3-vl-4b"), []
+KEPT = {
+    "Nothing (frozen)": "frozen", "Answers, as rules": "no-growth", "Answers, as episodes in the memory": "answers-in-memory",
+    "All finished episodes, no rules": "no-rules", "Episodes and rules (Rapport)": "",
+}  # fmt: skip
+
+
+def _keeping(r: Runs, variant: str) -> list[str]:
+    method = "cold3/rapport"
+    return _evolving(r, "Rapport")[variant == "frozen"] if variant in ("", "frozen") else r.budgets(f"{method}.{variant}")
+
+
+@result("what-is-kept", "What is kept from the days before: gain over keeping nothing, new users with three past episodes")
+def what_is_kept() -> Table:
+    rows = []
+    for label, variant in list(KEPT.items())[1:]:
+        diffs = [_difference(runs(b), _keeping(runs(b), variant), _keeping(runs(b), "frozen"), runs(b)[COLD].ask_rate, "csr") for b in QWEN]
+        pooled = gain(np.mean(diffs, axis=0), 0.0, 20_000, 10_000)
+        rows.append((label, *(gain(d) for d in diffs), pooled, pooled.interval))
+    note = (
+        "At the ask rate of evolving self-ask. Pooled: averaged within each user over the three sizes, then tested over users. Unadjusted."
+    )
+    return Table(("Kept", *(BACKBONES[b] for b in QWEN), "Pooled", "95% interval"), rows, note)
+
+
+@lru_cache(maxsize=1)
+def repeated() -> np.ndarray:
+    """Test episodes whose wish came up in an earlier quarter of the test period: same user, same app, cosine of at least 0.75."""
     later, earlier = episodes()["repeats"].astype(int).T
-    kinds = {"Kept as a rule (Rapport)": "cold3/rapport@40", "Not kept (frozen)": "cold3/rapport.frozen@40"}
-    for label, name in kinds.items():
-        asked = r[name].asked
-        repeated = np.unique(later[asked[earlier]])
-        rows.append((label, len(repeated), 100 * float(asked[repeated].mean())))
-    return Table(("What happens to an answer", "Repeated requests", "Asked again %"), rows)
+    chunk = episodes()["test_chunk"].astype(int)
+    return np.isin(np.arange(len(chunk)), later[chunk[earlier] < chunk[later]])
+
+
+def _asked_again(r: Runs, names: list[str], which: np.ndarray, rate: float) -> np.ndarray:
+    """Per user with such requests: percent of them asked, between the two budgets around the ask rate."""
+    count = lambda episodes: np.bincount(r.user[episodes], minlength=len(r[names[0]].csr))  # noqa: E731
+    some = count(which) > 0
+    share = lambda name: 100 * count(which & r[name].asked)[some] / count(which)[some]  # noqa: E731
+    points = sorted((r[n].ask_rate, n) for n in names)
+    low, high = next((a, b) for a, b in pairwise(points) if a[0] <= rate <= b[0] and a[0] < b[0])
+    w = (rate - low[0]) / (high[0] - low[0])
+    return (1 - w) * share(low[1]) + w * share(high[1])
+
+
+@result("repeats", "Asked again: requests that repeat one of an earlier quarter, at the same overall ask rate (three past episodes)")
+def repeats() -> Table:
+    rows = []
+    for label, variant in KEPT.items():
+        found = [_asked_again(runs(b), _keeping(runs(b), variant), repeated(), runs(b)[COLD].ask_rate) for b in QWEN]
+        rows.append((label, *(float(x.mean()) for x in found), float(np.mean(found))))
+    note = f"Percent of the {repeated().sum()} repeated requests, averaged over the {len(found[0])} users who have some."
+    return Table(("Kept", *(f"Asked again %, {b[9:].upper()}" for b in QWEN), "Mean"), rows, note)
 
 
 @result("mechanism", "How a rule helps: gain over the frozen agent (Qwen3-VL-4B, three past episodes)")
@@ -207,19 +246,17 @@ def history_length() -> Table:
 
 @result("low-ask-rates", "The gain from keeping the answers at every ask rate, new users with three past episodes")
 def low_ask_rates() -> Table:
-    backbones = [b for b in BACKBONES if b != "qwen3-vl-32b"]
-    rows = [(f"{rate}%", *(versus(runs(b), *_evolving(runs(b), "Rapport"), float(rate)) for b in backbones)) for rate in range(10, 70, 10)]
-    return Table(("Ask rate", *(BACKBONES[b] for b in backbones)), rows)
+    rows = [(f"{rate}%", *(versus(runs(b), *_evolving(runs(b), "Rapport"), float(rate)) for b in QWEN)) for rate in range(10, 70, 10)]
+    return Table(("Ask rate", *(BACKBONES[b] for b in QWEN)), rows)
 
 
 @result("new-user-questions", "Questions per user until the first app is right as often as with a full history (three past episodes)")
 def new_user_questions() -> Table:
     rows = []
     kinds = {f"Rapport, budget {x}%": f"cold3/rapport.cold-budget@{x}" for x in (30, 40, 50)} | {"Self-ask": COLD}
-    backbones = [b for b in BACKBONES if b != "qwen3-vl-32b"]
     for label, name in kinds.items():
         needed = []
-        for b in backbones:
+        for b in QWEN:
             r = runs(b)
             target, asked = r["personal-rag"].first_app.mean(), 0
             for chunk in range(4):
@@ -236,7 +273,7 @@ def new_user_questions() -> Table:
         "An answered request counts as right. Most methods are above the target in the first quarter already, self-ask far above it. "
         "So a smaller number means fewer questions in that quarter, not faster learning."
     )
-    return Table(("Method", *(BACKBONES[b] for b in backbones)), rows, note)
+    return Table(("Method", *(BACKBONES[b] for b in QWEN)), rows, note)
 
 
 @result("over-time", "Share of requests that become questions, chunk by chunk (Qwen3-VL-4B, three past episodes, budget 40%)")
@@ -263,12 +300,17 @@ MEMORIES = {
 WITHOUT = ("frozen", "no-rules", "no-growth", "only-mute", "only-show", "no-agent-features", "no-context-features", "no-memory-features")
 
 
+def _registered(method: str) -> list[str]:
+    """The budgets of the pre-registration for new users. 5, 10 and 15% were added with the corrected runs."""
+    return [f"{method}@{x}" for x in (0, 20, 40, 60, 80)]
+
+
 @lru_cache(maxsize=1)
 def primary() -> dict[str, dict[str, Gain | None]]:
     """The two pre-registered hypotheses, adjusted over the three model sizes."""
     ours = [f"rapport@{x}" for x in (0, 20, 30, 40, 50)]
     first = {b: versus(runs(b), ours, "self-ask", "self-ask", rounds=20_000) for b in QWEN}
-    second = {b: versus(runs(b), "cold3/rapport", "cold3/rapport.frozen", COLD, rounds=20_000) for b in QWEN}
+    second = {b: versus(runs(b), _registered("cold3/rapport"), _registered("cold3/rapport.frozen"), COLD, rounds=20_000) for b in QWEN}
     return {"H1": holm(first), "H2": holm(second)}
 
 
@@ -285,9 +327,9 @@ def secondary(backbone: str) -> dict[str, Gain | None]:
         | {"self-ask.ranker-choice": v(ours, "self-ask.ranker-choice", "self-ask.ranker-choice")}
         | {p: v(KNOWN, p, 0.0) for p in ("agent.shared-memory", "personal-rag", "llm-arbiter")}
         | {
-            COLD: v("cold3/rapport", COLD, COLD),
-            "cold10/rapport.frozen": v("cold10/rapport", "cold10/rapport.frozen", COLD10),
-            COLD10: v("cold10/rapport", COLD10, COLD10),
+            COLD: v(_registered("cold3/rapport"), COLD, COLD),
+            "cold10/rapport.frozen": v(_registered("cold10/rapport"), _registered("cold10/rapport.frozen"), COLD10),
+            COLD10: v(_registered("cold10/rapport"), COLD10, COLD10),
             "cold3/agent": v("cold3/rapport@0", "cold3/agent", 0.0),
             "cold3/agent.fixed-memory": v("cold3/agent", "cold3/agent.fixed-memory", 0.0),
         }
@@ -327,6 +369,21 @@ def main() -> Table:
     return Table(("Method", *columns), rows)
 
 
+@result("against-all", "Rapport minus every other method, pooled over the three model sizes, full history, same ask rate")
+def against_all() -> Table:
+    groups, rows = [{k: v for k, v in (POINTS | SCORES).items() if k not in ("self-ask.ranker-choice", "memory-support")}], []
+    groups.append({k: v for k, v in MEMORIES.items() if k not in ("agent.shared-memory", "llm-arbiter")})
+    for kind, names in zip(("asks", "never asks"), groups, strict=True):
+        found = {}
+        for name in names:
+            ours = KNOWN if kind == "never asks" else "rapport"
+            diffs = [_difference(runs(b), ours, name, runs(b)[name if name in runs(b) else "self-ask"].ask_rate, "csr") for b in QWEN]
+            found[name] = gain(np.mean([d for d in diffs if d is not None], axis=0), 0.0, 20_000, 10_000)
+        rows += [(names[n], kind, g, g.interval, g.p_holm) for n, g in sorted(holm(found).items(), key=lambda x: x[1].value)]
+    note = "CLAM on 2B asks more often than any budget of Rapport and is left out there. Holm's method within each kind."
+    return Table(("Method", "Kind", "CSR gain", "95% interval", "p"), rows, note)
+
+
 @result("budget", "Rapport by ask budget, full history")
 def budget() -> Table:
     rows = []
@@ -342,23 +399,10 @@ def budget() -> Table:
     return Table(("Backbone", "Budget", "Asked %", "CSR", "First app right %", "CSR per point", "Tokens"), rows, note)
 
 
-@result("backbones", "Gain of Rapport on three more backbones, full history, same ask rate")
-def backbones() -> Table:
-    names = {k: (POINTS | SCORES)[k] for k in ("self-ask", "confidence", "random", "verbalized", "p-true", "knowno")}
-    columns = {}
-    for b in ("internvl3-8b", "gemma-3-12b", "qwen3-vl-32b"):
-        r = runs(b)
-        found = {n: versus(r, "rapport", n, n if n in r else "self-ask", boots=2_000) for n in names}
-        columns[b] = holm(found) | {"him-agent": exploratory(b)["him-agent"]}
-    rows = [("Ask rate of self-ask, %", *(runs(b)["self-ask"].ask_rate for b in columns))]
-    rows += [(label, *(columns[b][n] for b in columns)) for n, label in (names | {"him-agent": "HIM-Agent (never asks)"}).items()]
-    return Table(("Gain over", *(BACKBONES[b] for b in columns)), rows)
-
-
-@result("rapport-vs-self-ask", "Rapport minus self-ask at the same ask rate, full history, six backbones")
+@result("rapport-vs-self-ask", "Rapport minus self-ask at the same ask rate, full history, three model sizes")
 def rapport_vs_self_ask() -> Table:
-    diffs = {b: runs(b).at("rapport", runs(b)["self-ask"].ask_rate).csr - runs(b)["self-ask"].csr for b in BACKBONES}
-    found = {BACKBONES[b]: gain(d, runs(b)["self-ask"].ask_rate, 5_000, 2_000 if b not in QWEN else 5_000) for b, d in diffs.items()}
+    diffs = {b: runs(b).at("rapport", runs(b)["self-ask"].ask_rate).csr - runs(b)["self-ask"].csr for b in QWEN}
+    found = {BACKBONES[b]: gain(d, runs(b)["self-ask"].ask_rate, 5_000, 5_000) for b, d in diffs.items()}
     found["All, pooled over users"] = gain(np.mean(list(diffs.values()), axis=0), 0.0, 20_000, 10_000)
     return Table(("Backbone", "CSR gain", "95% interval", "p"), [(k, g, g.interval, g.p) for k, g in found.items()], "Unadjusted p-values.")
 
@@ -385,12 +429,13 @@ def ablation() -> Table:
     kinds = {
         "No evolution (frozen)": "cold3/rapport.frozen",
         "No rules": "cold3/rapport.no-rules",
+        "No memory growth": "cold3/rapport.no-growth",
     } | {f"No {x} features, never ask": f"rapport.no-{x}-features@0" for x in ("agent", "memory", "context")}
     for label, name in kinds.items():
         rows.append((label, *(exploratory(b)[name] for b in QWEN)))
     kinds = {f"No {x} features, asking": f"rapport.no-{x}-features" for x in ("agent", "memory", "context")}
     rows += [(label, *(exploratory(b)[name] for b in QWEN)) for label, name in kinds.items()]
-    note = "The first two rows: new users with three past episodes."
+    note = "The first three rows: new users with three past episodes."
     return Table(("Gain of Rapport over", *(BACKBONES[b] for b in QWEN)), rows, note)
 
 
@@ -410,7 +455,8 @@ def without_llm() -> Table:
         rows.append((label, *cells))
     models = {
         "Ranker without the agent": ("rapport.no-agent-features@0", None), "Agent, plain retrieval": ("personal-rag", None),
-        "Agent, our memory": ("agent.shared-memory", "cold3/agent"), "Rapport, never asks": (KNOWN, "cold3/rapport@0"),
+        "Agent, our memory, fixed": ("agent.fixed-memory", "cold3/agent.fixed-memory"),
+        "Agent, our memory, growing": ("agent.shared-memory", "cold3/agent"), "Rapport, never asks": (KNOWN, "cold3/rapport@0"),
     }  # fmt: skip
     for label, names in models.items():
         rows.append((label, *(x for n in names for x in ((float(r[n].first_app.mean()), float(r[n].csr.mean())) if n else (None, None)))))
@@ -452,7 +498,7 @@ def preregistered() -> Table:
     rows = [row("H1: self-ask", primary()["H1"].values()), row("H2: 3 episodes, frozen", primary()["H2"].values())]
     rows += [row(label, [secondary(b)[name] for b in QWEN]) for name, label in labels.items()]
     columns = [x for b in QWEN for x in (f"Gain, {b[9:].upper()}", "p", "Users +/-")]
-    return Table(("Rapport minus", *columns), rows, f"n/a: the ask rates cannot be matched within the registered budgets. {ANSWERS_ONLY}")
+    return Table(("Rapport minus", *columns), rows, "n/a: the ask rates cannot be matched within the registered budgets.")
 
 
 @result("added-comparisons", "Comparisons and ablations added after the pre-registered run (Holm-adjusted p)")
@@ -467,12 +513,12 @@ def added_comparisons() -> Table:
     for name, label in labels.items():
         found = [exploratory(b).get(name) for b in QWEN]
         rows.append((label, *(x for g in found for x in ((g, g.p_holm) if g else (None, None)))))
-    return Table(("Rapport minus", *(x for b in QWEN for x in (f"Gain, {b[9:].upper()}", "p"))), rows, ANSWERS_ONLY)
+    return Table(("Rapport minus", *(x for b in QWEN for x in (f"Gain, {b[9:].upper()}", "p"))), rows)
 
 
 @result("triggers-cold-start", "Evolving Rapport minus other evolving triggers for new users")
 def triggers_cold_start() -> Table:
-    rows = [(f"{n} episodes", BACKBONES[b], *_cold_pairs(b, n)) for n in (3, 10) for b in BACKBONES if f"cold{n}/self-ask" in runs(b)]
+    rows = [(f"{n} episodes", BACKBONES[b], *_cold_pairs(b, n)) for n in (3, 10) for b in QWEN if f"cold{n}/self-ask" in runs(b)]
     rows = [row for row in rows if any(row[2:])]
     return Table(("History", "Backbone", "Self-ask", "Confidence", "P(True)", "KnowNo"), rows)
 
@@ -524,8 +570,8 @@ def noise_seeds() -> Table:
             diffs = []
             for seed in ("",) if not condition else ("", ".seed1", ".seed2"):
                 r = runs("qwen3-vl-4b", condition + seed)
-                a, b = (r.at(m, r[at].ask_rate) for m in (ours, other))
-                diffs += [a.csr - b.csr] if a and b else []
+                found = _difference(r, ours, other, r[at].ask_rate, "csr")
+                diffs += [] if found is None else [found]
             g = gain(np.mean(diffs, axis=0))
             cells += [g, g.interval]
         rows.append((CONDITIONS[condition], *cells))
@@ -550,7 +596,7 @@ def sensitivity() -> Table:
 @result("rapport-plus", "Rapport+: one extra LLM call for self-evaluation")
 def rapport_plus() -> Table:
     rows = []
-    for b in BACKBONES:
+    for b in QWEN:
         r = runs(b)
         for label, prefix, at in (("full", "", "self-ask"), ("3 episodes", "cold3/", COLD)):
             ours, rate = r.budgets(f"{prefix}rapport-plus"), r[at].ask_rate
@@ -694,7 +740,7 @@ def validation() -> Table:
     found = [runs(b, split="validation") for b in QWEN]
     kinds = {"Rapport": "rapport", "Without the gate": "rapport.no-gate"}
     rows = [(label, *(versus(r, name, "self-ask", "self-ask") for r in found)) for label, name in kinds.items()]
-    return Table(("Gain", *(BACKBONES[b] for b in QWEN)), rows, "Used to choose the design; the test split was opened once afterwards.")
+    return Table(("Gain", *(BACKBONES[b] for b in QWEN)), rows, "Used to choose the design, before any run on the test split.")
 
 
 @result("ranker-data", "How many users the ranker needs (validation split, tested on users it has not seen)")
@@ -758,6 +804,4 @@ _INTRO = """Written by `rapport reproduce --markdown` from the records in [`arti
 - **First app right**: share of requests whose first app is the one the user wanted, by answer or by the method's own choice.
 - **Gain**: Rapport minus the other method, or as stated, paired over users **at the same share of requests asked**.
 - **\\***: p < 0.05 in a two-sided sign-flip test over users, adjusted with Holm's method where the paper adjusts it.
-- **@30**: a budget of 30%. **3 episodes**: the memory starts with the user's last three episodes, a new user.
-- **What carried over**: in the recorded test runs on AndroidIntent, only the answers carried over to later requests. Finished episodes
-  did not join the memory, for any method. On the validation split and on ISTAS both did."""
+- **@30**: a budget of 30%. **3 episodes**: the memory starts with the user's last three episodes, a new user."""

@@ -8,12 +8,12 @@ We wrote down method, hypotheses and tests before the test split was used, and e
 
 | Hypothesis | 2B | 4B | 8B |
 | --- | ---: | ---: | ---: |
-| **H1.** With the full history, Rapport succeeds more often than self-ask at self-ask's ask rate. *Holds for one of three models.* | +2.90 | +1.08 | +1.09 |
-| p | 0.006 | 0.210 | 0.089 |
-| **H2.** For new users with three past episodes, keeping the answers beats keeping nothing. *Holds for all three.* | +1.58 | +1.36 | +1.32 |
-| p | <0.001 | 0.002 | <0.001 |
+| **H1.** With the full history, Rapport succeeds more often than self-ask at self-ask's ask rate. *Holds for two of three models.* | +2.63 | +1.34 | +1.38 |
+| p | 0.004 | 0.100 | 0.019 |
+| **H2.** For new users with three past episodes, keeping the answers beats keeping nothing. *Holds for all three.* | +4.80 | +4.41 | +2.70 |
+| p | <0.001 | <0.001 | <0.001 |
 
-Gains are points of success (CSR). The p values come from a sign-flip test over people and are adjusted with Holm's method over the three models. All planned secondary comparisons are in [the results](results.md#every-pre-registered-comparison-holm-adjusted-p), also those without a clear outcome.
+Gains are points of success (CSR). The numbers are from the [corrected runs](#a-correction), with the registered budgets. The p values come from a sign-flip test over people and are adjusted with Holm's method over the three models. All planned secondary comparisons are in [the results](results.md#every-pre-registered-comparison-holm-adjusted-p), also those without a clear outcome.
 
 ## Added later
 
@@ -29,6 +29,7 @@ These parts use the test split again. They are exploratory, except for the hypot
 | 6 | 22&nbsp;Dec | ISTAS as a second dataset, with two hypotheses of its own |
 | 7 | 23&nbsp;Dec | budgets of 80 and 90% on ISTAS, because self-ask asks more often there |
 | 8 | 23&nbsp;Dec | the baselines of the main table on ISTAS |
+| 9 | 23&nbsp;Dec | the corrected runs on AndroidIntent, and what a growing memory and rules add to each other |
 
 **ISTAS.** Keeping the answers helps new users: +3.23 points of first-app accuracy [1.88, 4.63]. Rapport is ahead of self-ask with the full history: +3.24 [1.04, 5.29]. Both read at the ask rate of self-ask and averaged over the models that reach it. The second one needs the budgets of addition 7. [All questions](results.md#istas-the-questions-registered-beforehand-in-points-of-first-app-accuracy).
 
@@ -38,4 +39,9 @@ Addition 3 said in advance: if other triggers gain as much from kept answers as 
 
 ## A correction
 
-On 23 December 2026 we found that in the recorded test runs on AndroidIntent finished episodes had never joined the memory, against the plan. This holds for all methods, so comparisons between them are fair, but the runs cannot show what a growing memory adds. The runs on the validation split and on ISTAS are not affected.
+On 23 December 2026 we found that in the test runs on AndroidIntent finished episodes had never joined the memory, against the plan. Answers were kept as rules as intended. We fixed the error and ran everything again on Qwen3-VL 2B, 4B and 8B, with the same method, prompts, thresholds and rankers. Addition 9 fixed these runs and their analysis before they started. The validation split and ISTAS were not affected.
+
+- **Both hypotheses keep their direction.** Before, H1 was +2.90, +1.08 and +1.09, and H2 was +1.58, +1.36 and +1.32.
+- **The explanation changed.** The first runs credited rules alone. Now most of the gain comes from a growing memory, and rules mainly [prevent repeated questions](results.md#asked-again-requests-that-repeat-one-of-an-earlier-quarter-at-the-same-overall-ask-rate-three-past-episodes).
+- **More budgets for new users.** After the first corrected results we added budgets of 5, 10 and 15%. Without them, no frozen run lies between 0% and about 60% asked, and drawing a line over that gap makes H2 look larger than it is. With them, the gain is +4.36, +3.25 and +2.70. All tables except the registered comparisons use them.
+- **Three models are missing.** InternVL3-8B, Gemma-3-12B and Qwen3-VL-32B have not been run again. Their old records are in [`artifacts/superseded`](../artifacts/superseded) and no table uses them.

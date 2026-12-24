@@ -7,8 +7,6 @@ Written by `rapport reproduce --markdown` from the records in [`artifacts/`](../
 - **Gain**: Rapport minus the other method, or as stated, paired over users **at the same share of requests asked**.
 - **\***: p < 0.05 in a two-sided sign-flip test over users, adjusted with Holm's method where the paper adjusts it.
 - **@30**: a budget of 30%. **3 episodes**: the memory starts with the user's last three episodes, a new user.
-- **What carried over**: in the recorded test runs on AndroidIntent, only the answers carried over to later requests. Finished episodes
-  did not join the memory, for any method. On the validation split and on ISTAS both did.
 
 ## New users
 
@@ -16,15 +14,15 @@ Written by `rapport reproduce --markdown` from the records in [`artifacts/`](../
 
 | Backbone | History | Asks | Asked % | First app right % | CSR |
 | --- | --- | --- | ---: | ---: | ---: |
-| Qwen3-VL-2B | full | never | 0.00 | 68.39 | 44.85 |
-| Qwen3-VL-2B | 3 episodes | never | 0.00 | 41.57 | 32.27 |
-| Qwen3-VL-2B | 3 episodes | Rapport, budget 40% | 39.10 | 75.50 | 48.33 |
-| Qwen3-VL-4B | full | never | 0.00 | 74.89 | 48.84 |
-| Qwen3-VL-4B | 3 episodes | never | 0.00 | 48.53 | 36.27 |
-| Qwen3-VL-4B | 3 episodes | Rapport, budget 40% | 36.26 | 78.54 | 50.24 |
-| Qwen3-VL-8B | full | never | 0.00 | 74.90 | 48.85 |
-| Qwen3-VL-8B | 3 episodes | never | 0.00 | 44.59 | 34.51 |
-| Qwen3-VL-8B | 3 episodes | Rapport, budget 40% | 35.87 | 78.94 | 50.60 |
+| Qwen3-VL-2B | full | never | 0.00 | 67.14 | 44.34 |
+| Qwen3-VL-2B | 3 episodes | never | 0.00 | 39.58 | 31.55 |
+| Qwen3-VL-2B | 3 episodes | Rapport, budget 40% | 29.55 | 78.22 | 50.08 |
+| Qwen3-VL-4B | full | never | 0.00 | 75.17 | 48.94 |
+| Qwen3-VL-4B | 3 episodes | never | 0.00 | 47.67 | 35.63 |
+| Qwen3-VL-4B | 3 episodes | Rapport, budget 40% | 27.35 | 82.72 | 52.65 |
+| Qwen3-VL-8B | full | never | 0.00 | 75.05 | 48.96 |
+| Qwen3-VL-8B | 3 episodes | never | 0.00 | 44.50 | 34.42 |
+| Qwen3-VL-8B | 3 episodes | Rapport, budget 40% | 28.26 | 81.59 | 52.04 |
 
 The budget is calibrated on histories of three episodes. An answered request counts as right.
 
@@ -32,35 +30,24 @@ The budget is calibrated on histories of three episodes. An answered request cou
 
 | Trigger | Backbone | CSR gain | 95% interval | p | Users better | Users worse |
 | --- | --- | ---: | --- | ---: | ---: | ---: |
-| Rapport | Qwen3-VL-2B | +1.58* | [0.72, 2.61] | <0.001 | 23 | 8 |
-| Rapport | Qwen3-VL-4B | +1.36* | [0.55, 2.24] | 0.002 | 27 | 6 |
-| Rapport | Qwen3-VL-8B | +1.32* | [0.63, 2.14] | <0.001 | 29 | 6 |
-| Rapport | Qwen3-VL-32B | +1.42* | [0.73, 2.19] | <0.001 | 27 | 8 |
-| Rapport | InternVL3-8B | +2.17* | [1.21, 3.23] | <0.001 | 34 | 6 |
-| Rapport | Gemma-3-12B | +1.71* | [0.96, 2.51] | <0.001 | 48 | 9 |
-| Confidence | Qwen3-VL-2B | +1.38* | [0.55, 2.34] | 0.001 | 45 | 8 |
-| Confidence | Qwen3-VL-4B | +2.16* | [0.76, 3.91] | 0.002 | 38 | 11 |
-| Confidence | Qwen3-VL-8B | +1.97* | [1.02, 3.03] | <0.001 | 29 | 10 |
-| Confidence | Qwen3-VL-32B | +1.06* | [0.13, 2.15] | 0.035 | 23 | 8 |
-| Confidence | Gemma-3-12B | +1.45* | [0.62, 2.38] | <0.001 | 38 | 9 |
-| P(True) | Qwen3-VL-2B | +1.61* | [0.98, 2.25] | <0.001 | 51 | 6 |
-| P(True) | Qwen3-VL-4B | +0.36 | [-0.69, 1.30] | 0.503 | 21 | 9 |
-| P(True) | Qwen3-VL-8B | +1.47* | [0.65, 2.35] | <0.001 | 32 | 9 |
-| P(True) | Qwen3-VL-32B | +0.77 | [-0.16, 1.86] | 0.137 | 20 | 11 |
-| P(True) | InternVL3-8B | +1.74* | [0.66, 2.88] | 0.002 | 31 | 7 |
-| P(True) | Gemma-3-12B | +1.34* | [0.73, 1.99] | <0.001 | 47 | 8 |
-| KnowNo | Qwen3-VL-2B | +1.12* | [0.64, 1.60] | <0.001 | 45 | 7 |
-| KnowNo | Qwen3-VL-4B | +1.50* | [0.56, 2.34] | <0.001 | 43 | 10 |
-| KnowNo | Qwen3-VL-8B | +1.77* | [1.00, 2.59] | <0.001 | 48 | 6 |
-| KnowNo | Qwen3-VL-32B | +0.45 | [-0.42, 1.36] | 0.308 | 15 | 12 |
-| KnowNo | InternVL3-8B | +1.28* | [0.27, 2.44] | 0.020 | 30 | 10 |
-| KnowNo | Gemma-3-12B | +1.09* | [0.53, 1.71] | <0.001 | 37 | 11 |
-| Rapport, pooled | all | +1.59* | [0.94, 2.31] | <0.001 | 55 | 8 |
-| Confidence, pooled | all | +1.60* | [0.95, 2.33] | <0.001 | 62 | 10 |
-| P(True), pooled | all | +1.21* | [0.65, 1.82] | <0.001 | 55 | 10 |
-| KnowNo, pooled | all | +1.20* | [0.72, 1.71] | <0.001 | 58 | 13 |
-| LLM triggers, pooled | all | +1.32* | [0.86, 1.79] | <0.001 | 67 | 11 |
-| All, pooled | all | +1.39* | [0.95, 1.84] | <0.001 | 68 | 10 |
+| Rapport | Qwen3-VL-2B | +4.36* | [2.68, 6.28] | <0.001 | 35 | 10 |
+| Rapport | Qwen3-VL-4B | +3.25* | [2.04, 4.63] | <0.001 | 39 | 8 |
+| Rapport | Qwen3-VL-8B | +2.70* | [1.41, 4.28] | <0.001 | 31 | 14 |
+| Confidence | Qwen3-VL-2B | +2.99* | [1.59, 4.53] | <0.001 | 41 | 16 |
+| Confidence | Qwen3-VL-4B | +1.80* | [0.63, 3.07] | 0.003 | 37 | 16 |
+| Confidence | Qwen3-VL-8B | +2.67* | [1.46, 3.95] | <0.001 | 39 | 12 |
+| P(True) | Qwen3-VL-2B | +3.80* | [2.24, 5.56] | <0.001 | 50 | 9 |
+| P(True) | Qwen3-VL-4B | +1.56* | [0.72, 2.49] | <0.001 | 33 | 12 |
+| P(True) | Qwen3-VL-8B | +2.20* | [1.14, 3.43] | <0.001 | 34 | 8 |
+| KnowNo | Qwen3-VL-2B | +4.00* | [2.52, 5.75] | <0.001 | 43 | 10 |
+| KnowNo | Qwen3-VL-4B | +4.08* | [2.64, 5.72] | <0.001 | 43 | 6 |
+| KnowNo | Qwen3-VL-8B | +3.96* | [2.38, 5.81] | <0.001 | 40 | 5 |
+| Rapport, pooled | all | +3.44* | [2.22, 4.87] | <0.001 | 49 | 9 |
+| Confidence, pooled | all | +2.49* | [1.64, 3.37] | <0.001 | 55 | 16 |
+| P(True), pooled | all | +2.52* | [1.54, 3.65] | <0.001 | 52 | 12 |
+| KnowNo, pooled | all | +4.01* | [2.97, 5.14] | <0.001 | 64 | 5 |
+| LLM triggers, pooled | all | +3.01* | [2.27, 3.79] | <0.001 | 69 | 8 |
+| All, pooled | all | +3.11* | [2.39, 3.89] | <0.001 | 70 | 8 |
 
 Pooled rows average the pairs within each user first, then test over the 82 users.
 
@@ -68,58 +55,71 @@ Pooled rows average the pairs within each user first, then test over the 82 user
 
 | Backbone | Asked %, evolving | Asked %, frozen | Points | CSR change |
 | --- | ---: | ---: | ---: | ---: |
-| Qwen3-VL-2B | 70.58 | 79.87 | -9.29 | -0.86 |
-| Qwen3-VL-4B | 63.35 | 72.39 | -9.03 | 0.04 |
-| Qwen3-VL-8B | 65.94 | 76.39 | -10.45 | -0.54 |
-| Qwen3-VL-32B | 68.26 | 81.94 | -13.68 | -0.94 |
-| InternVL3-8B | 73.94 | 87.61 | -13.68 | -0.60 |
-| Gemma-3-12B | 65.42 | 77.03 | -11.61 | -0.53 |
+| Qwen3-VL-2B | 62.19 | 79.61 | -17.42 | -0.24 |
+| Qwen3-VL-4B | 55.48 | 72.00 | -16.52 | 0.29 |
+| Qwen3-VL-8B | 61.03 | 76.00 | -14.97 | -0.60 |
 
-### Asked again: requests that repeat one the user already answered (Qwen3-VL-4B, three past episodes)
+### What is kept from the days before: gain over keeping nothing, new users with three past episodes
 
-| What happens to an answer | Repeated requests | Asked again % |
-| --- | ---: | ---: |
-| Kept as a rule (Rapport) | 119 | 26.89 |
-| Not kept (frozen) | 124 | 93.55 |
+| Kept | Qwen3-VL-2B | Qwen3-VL-4B | Qwen3-VL-8B | Pooled | 95% interval |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Answers, as rules | +1.75* | +1.43* | +1.24* | +1.47* | [0.98, 2.01] |
+| Answers, as episodes in the memory | +3.86* | +2.81* | +2.21* | +2.96* | [1.91, 4.14] |
+| All finished episodes, no rules | +4.28* | +3.13* | +2.59* | +3.34* | [2.16, 4.68] |
+| Episodes and rules (Rapport) | +4.36* | +3.25* | +2.70* | +3.44* | [2.22, 4.87] |
+
+At the ask rate of evolving self-ask. Pooled: averaged within each user over the three sizes, then tested over users. Unadjusted.
+
+### Asked again: requests that repeat one of an earlier quarter, at the same overall ask rate (three past episodes)
+
+| Kept | Asked again %, 2B | Asked again %, 4B | Asked again %, 8B | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| Nothing (frozen) | 62.70 | 48.20 | 57.05 | 55.98 |
+| Answers, as rules | 22.41 | 16.78 | 10.24 | 16.47 |
+| Answers, as episodes in the memory | 18.52 | 14.21 | 15.55 | 16.09 |
+| All finished episodes, no rules | 18.44 | 9.94 | 15.82 | 14.73 |
+| Episodes and rules (Rapport) | 13.12 | 1.64 | 6.05 | 6.93 |
+
+Percent of the 132 repeated requests, averaged over the 43 users who have some.
 
 ### How a rule helps: gain over the frozen agent (Qwen3-VL-4B, three past episodes)
 
 | A rule ... | CSR gain |
 | --- | ---: |
-| Only stops the repeated question | +0.81* |
-| Only shown to the agent | +0.27 |
-| Both | +1.36* |
+| Only stops the repeated question | +3.13* |
+| Only shown to the agent | +3.20* |
+| Both | +3.25* |
 
 ### The gain from keeping the answers by the number of past episodes
 
 | Past episodes | Qwen3-VL-2B | 95% interval | Qwen3-VL-4B | 95% interval | Qwen3-VL-8B | 95% interval |
 | --- | ---: | --- | ---: | --- | ---: | --- |
-| 3 | +1.58* | [0.72, 2.68] | +1.36* | [0.55, 2.28] | +1.32* | [0.60, 2.21] |
-| 5 | +1.14* | [0.54, 1.89] | +0.98* | [0.42, 1.63] | +0.95* | [0.37, 1.63] |
-| 10 | +0.81* | [0.37, 1.33] | +0.62* | [0.26, 1.08] | +0.83* | [0.42, 1.37] |
-| 20 | -0.06 | [-0.61, 0.37] | +0.46 | [-0.21, 1.13] | +0.01 | [-0.48, 0.36] |
-| 40 | +0.02 | [-0.37, 0.41] | -0.04 | [-0.56, 0.33] | -0.15 | [-0.65, 0.20] |
-| full | -0.24 | [-0.62, 0.07] | +0.02 | [-0.29, 0.34] | +0.11 | [-0.57, 0.74] |
+| 3 | +4.36* | [2.62, 6.45] | +3.25* | [2.04, 4.56] | +2.70* | [1.36, 4.29] |
+| 5 | +2.84* | [1.50, 4.34] | +2.50* | [1.23, 3.93] | +1.99* | [0.88, 3.28] |
+| 10 | +1.53* | [0.69, 2.53] | +1.32* | [0.43, 2.40] | +1.41* | [0.67, 2.30] |
+| 20 | +0.72* | [0.04, 1.37] | +1.23* | [0.40, 2.13] | +0.54* | [-0.02, 1.01] |
+| 40 | +0.53 | [-0.18, 1.32] | +0.70 | [-0.19, 1.67] | +0.37 | [-0.26, 0.93] |
+| full | +0.26 | [-0.43, 0.90] | +0.31 | [-0.09, 0.72] | +0.33 | [-0.32, 0.95] |
 
 ### The gain from keeping the answers at every ask rate, new users with three past episodes
 
-| Ask rate | Qwen3-VL-2B | Qwen3-VL-4B | Qwen3-VL-8B | InternVL3-8B | Gemma-3-12B |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 10% | +0.97 | -0.03 | +0.79* | -0.02 | +0.20 |
-| 20% | +0.14 | +0.34 | +1.27* | +0.32 | +0.64* |
-| 30% | +0.77* | +0.98* | +1.52* | -0.05 | +0.84* |
-| 40% | +0.92* | +0.61 | +1.73* | +1.26* | +1.03* |
-| 50% | +0.91* | +1.09* | +2.36* | +1.12* | +1.92* |
-| 60% | +1.48* | +1.40* | +1.43* | +1.60* | +2.19* |
+| Ask rate | Qwen3-VL-2B | Qwen3-VL-4B | Qwen3-VL-8B |
+| --- | ---: | ---: | ---: |
+| 10% | +4.65* | +4.98* | +5.75* |
+| 20% | +5.61* | +5.04* | +6.17* |
+| 30% | +6.32* | +5.37* | +5.27* |
+| 40% | +5.59* | +4.75* | +5.01* |
+| 50% | +4.49* | +3.41* | +4.28* |
+| 60% | +4.56* | +3.12* | +2.83* |
 
 ### Questions per user until the first app is right as often as with a full history (three past episodes)
 
-| Method | Qwen3-VL-2B | Qwen3-VL-4B | Qwen3-VL-8B | InternVL3-8B | Gemma-3-12B |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Rapport, budget 30% | 0.90 | 0.89 | 1.52 | 0.85 | n/a |
-| Rapport, budget 40% | 1.18 | 1.15 | 1.16 | 1.12 | 1.05 |
-| Rapport, budget 50% | 1.37 | 1.39 | 1.35 | 1.30 | 1.28 |
-| Self-ask | 2.05 | 1.89 | 2.05 | 2.26 | 2.04 |
+| Method | Qwen3-VL-2B | Qwen3-VL-4B | Qwen3-VL-8B |
+| --- | ---: | ---: | ---: |
+| Rapport, budget 30% | 0.91 | 0.90 | 1.26 |
+| Rapport, budget 40% | 1.16 | 1.15 | 1.09 |
+| Rapport, budget 50% | 1.34 | 1.45 | 1.38 |
+| Self-ask | 2.06 | 1.90 | 2.02 |
 
 Target: personal RAG with the full history, which never asks. It is checked after each quarter of the test period. An answered request counts as right. Most methods are above the target in the first quarter already, self-ask far above it. So a smaller number means fewer questions in that quarter, not faster learning.
 
@@ -127,8 +127,8 @@ Target: personal RAG with the full history, which never asks. It is checked afte
 
 | Rapport | Chunk 1 | Chunk 2 | Chunk 3 | Chunk 4 |
 | --- | ---: | ---: | ---: | ---: |
-| Answers kept | 82.35 | 76.50 | 67.16 | 62.28 |
-| Frozen | 82.35 | 85.25 | 85.78 | 82.63 |
+| Answers kept | 82.35 | 66.12 | 52.45 | 44.91 |
+| Frozen | 82.35 | 85.25 | 86.76 | 83.83 |
 
 ## Users with a long history
 
@@ -136,90 +136,101 @@ Target: personal RAG with the full history, which never asks. It is checked afte
 
 | Method | Asked %, 2B | CSR | Gain | Asked %, 4B | CSR | Gain | Asked %, 8B | CSR | Gain |
 | --- | ---: | ---: | --- | ---: | ---: | --- | ---: | ---: | --- |
-| Generative Agents | 0.00 | 39.84 | +8.16* | 0.00 | 41.39 | +8.68* | 0.00 | 41.05 | +8.75* |
-| MemoryBank | 0.00 | 39.63 | +8.37* | 0.00 | 44.86 | +5.22* | 0.00 | 46.03 | +3.78 |
-| LLM user profile | 0.00 | 34.52 | +13.48* | 0.00 | 39.31 | +10.76* | 0.00 | 39.54 | +10.27* |
-| HIM-Agent | 0.00 | 36.28 | +11.73* | 0.00 | 44.18 | +5.90* | 0.00 | 43.96 | +5.84* |
-| Mobile-Agent-E | 0.00 | 43.40 | +4.60* | 0.00 | 47.21 | +2.86 | 0.00 | 47.02 | +2.78 |
-| AWM | 0.00 | 29.88 | +18.13* | 0.00 | 34.85 | +15.23* | 0.00 | 33.20 | +16.61* |
-| Personal RAG | 0.00 | 43.59 | +4.42* | 0.00 | 46.57 | +3.51 | 0.00 | 47.59 | +2.22 |
-| Same memory, no ranker | 0.00 | 46.34 | +1.67 | 0.00 | 50.13 | -0.05 | 0.00 | 49.58 | +0.22 |
-| LLM arbiter | 0.00 | 44.83 | +3.17* | 0.00 | 48.61 | +1.46 | 0.00 | 47.06 | +2.75 |
-| Verbalized confidence | 29.16 | 53.88 | +1.91 | 27.35 | 56.80 | +0.28 | 30.58 | 55.29 | +2.40* |
-| P(True) | 29.16 | 54.86 | +0.92 | 27.35 | 56.85 | +0.22 | 30.58 | 56.68 | +1.01 |
-| Semantic entropy | 29.16 | 53.10 | +2.68 | 27.35 | 56.21 | +0.86 | 30.58 | 55.37 | +2.33* |
-| KnowNo | 29.16 | 55.20 | +0.58 | 27.35 | 56.79 | +0.29 | 30.58 | 57.19 | +0.50 |
-| Memory support only | n/a | n/a | n/a | 27.35 | 57.21 | -0.13 | n/a | n/a | n/a |
-| Self-ask | 29.16 | 52.89 | +2.90* | 27.35 | 55.99 | +1.08 | 30.58 | 56.60 | +1.09 |
-| Self-ask, shared memory | 33.55 | 53.71 | +2.36 | 28.90 | 55.87 | +1.41 | 32.77 | 56.67 | +1.31 |
-| Confidence | 20.52 | 52.22 | +2.28 | 23.87 | 55.83 | +0.79 | 23.74 | 54.97 | +1.71 |
-| Random asking | 24.26 | 48.61 | +6.68* | 24.13 | 51.91 | +4.74* | 24.13 | 51.65 | +5.09* |
-| Two-path disagreement | 22.45 | 52.49 | +2.41 | 11.87 | 53.48 | +0.73 | 12.13 | 53.04 | +1.16 |
-| InquireMobile | 0.00 | 44.29 | +3.72* | 0.00 | 49.35 | +0.72 | 11.10 | 50.84 | +2.88* |
-| VeriOS | 39.61 | 53.40 | +3.78* | 2.32 | 50.30 | +0.57 | 3.74 | 49.64 | +1.27 |
-| CLAM | 63.87 | 56.11 | n/a | 1.94 | 50.66 | +0.07 | 36.26 | 56.22 | +1.98 |
-| ProCoT | 1.94 | 46.94 | +1.79 | 10.97 | 51.62 | +2.24 | 13.03 | 51.00 | +3.62* |
-| Self-ask trigger, our ranker | 33.03 | 54.57 | +1.47 | 28.90 | 54.92 | +2.35* | 32.77 | 56.25 | +1.73 |
-| Rapport, budget 0% | 0.00 | 48.01 |  | 0.00 | 50.07 |  | 0.00 | 49.80 |  |
-| Rapport, budget 20% | 10.97 | 52.07 |  | 8.77 | 53.05 |  | 7.35 | 51.97 |  |
-| Rapport, budget 30% | 16.65 | 53.68 |  | 15.61 | 55.59 |  | 14.45 | 55.29 |  |
-| Rapport, budget 40% | 25.42 | 55.53 |  | 24.52 | 56.70 |  | 22.45 | 56.48 |  |
-| Rapport, budget 50% | 34.97 | 56.17 |  | 32.90 | 57.80 |  | 32.39 | 57.96 |  |
-| Rapport, budget 60% | 43.74 | 58.08 |  | 46.71 | 58.91 |  | 44.39 | 58.70 |  |
-| Rapport, budget 70% | 56.90 | 58.23 |  | 57.94 | 59.23 |  | 58.06 | 58.99 |  |
+| Generative Agents | 0.00 | 41.41 | +6.82* | 0.00 | 41.80 | +8.50* | 0.00 | 42.94 | +6.84* |
+| MemoryBank | 0.00 | 41.00 | +7.23* | 0.00 | 46.18 | +4.12* | 0.00 | 45.62 | +4.16* |
+| LLM user profile | 0.00 | 35.34 | +12.89* | 0.00 | 38.50 | +11.81* | 0.00 | 40.68 | +9.10* |
+| HIM-Agent | 0.00 | 37.56 | +10.67* | 0.00 | 43.82 | +6.48* | 0.00 | 43.60 | +6.18* |
+| Mobile-Agent-E | 0.00 | 43.75 | +4.49* | 0.00 | 46.67 | +3.63* | 0.00 | 46.80 | +2.98 |
+| AWM | 0.00 | 29.75 | +18.48* | 0.00 | 34.70 | +15.61* | 0.00 | 33.26 | +16.52* |
+| Personal RAG | 0.00 | 42.97 | +5.26* | 0.00 | 46.49 | +3.81* | 0.00 | 47.55 | +2.23 |
+| Same memory, no ranker | 0.00 | 46.41 | +1.82 | 0.00 | 50.46 | -0.16 | 0.00 | 49.68 | +0.10 |
+| LLM arbiter | 0.00 | 44.35 | +3.89* | 0.00 | 48.68 | +1.63 | 0.00 | 47.20 | +2.57 |
+| Verbalized confidence | 26.84 | 53.51 | +2.13 | 27.48 | 57.44 | +0.07 | 30.45 | 55.67 | +2.25* |
+| P(True) | 26.84 | 54.47 | +1.16 | 27.48 | 57.03 | +0.48 | 30.45 | 56.61 | +1.31 |
+| Semantic entropy | 26.84 | 53.35 | +2.28 | 27.48 | 56.42 | +1.09 | 30.45 | 55.52 | +2.40* |
+| KnowNo | 26.84 | 54.85 | +0.78 | 27.48 | 56.96 | +0.55 | 30.45 | 57.27 | +0.65 |
+| Memory support only | n/a | n/a | n/a | 27.48 | 57.50 | +0.01 | n/a | n/a | n/a |
+| Self-ask | 26.84 | 53.01 | +2.63* | 27.48 | 56.17 | +1.34 | 30.45 | 56.54 | +1.38* |
+| Self-ask, shared memory | 31.74 | 53.95 | +2.09 | 29.03 | 56.19 | +1.49 | 32.39 | 56.81 | +1.40* |
+| Confidence | 20.13 | 51.96 | +2.49 | 21.94 | 55.75 | +1.05 | 22.71 | 54.74 | +1.89 |
+| Random asking | 24.65 | 49.91 | +5.42* | 24.39 | 53.26 | +3.90* | 24.77 | 52.52 | +4.44* |
+| Two-path disagreement | 22.84 | 52.96 | +2.02 | 12.00 | 53.50 | +1.13 | 10.84 | 53.40 | +0.53 |
+| InquireMobile | 0.00 | 44.68 | +3.55* | 0.00 | 49.48 | +0.83 | 9.81 | 51.11 | +2.37* |
+| VeriOS | 38.58 | 53.21 | +3.90* | 2.19 | 50.63 | +0.48 | 4.13 | 49.62 | +1.62 |
+| CLAM | 65.68 | 56.37 | n/a | 2.06 | 50.96 | +0.10 | 36.90 | 56.19 | +2.25* |
+| ProCoT | 2.06 | 47.25 | +1.71 | 11.61 | 52.26 | +2.23 | 13.81 | 51.55 | +3.71* |
+| Self-ask trigger, our ranker | 31.74 | 54.66 | +1.37 | 29.03 | 54.97 | +2.71* | 32.39 | 56.15 | +2.06* |
+| Rapport, budget 0% | 0.00 | 48.23 |  | 0.00 | 50.31 |  | 0.00 | 49.78 |  |
+| Rapport, budget 20% | 10.84 | 52.05 |  | 7.87 | 53.19 |  | 7.23 | 52.32 |  |
+| Rapport, budget 30% | 15.74 | 53.60 |  | 15.48 | 55.84 |  | 14.32 | 55.49 |  |
+| Rapport, budget 40% | 25.68 | 55.54 |  | 24.77 | 57.22 |  | 22.97 | 56.66 |  |
+| Rapport, budget 50% | 34.58 | 56.27 |  | 33.03 | 58.11 |  | 32.13 | 58.20 |  |
+| Rapport, budget 60% | 41.42 | 57.71 |  | 46.06 | 59.14 |  | 42.97 | 58.76 |  |
+| Rapport, budget 70% | 56.77 | 58.57 |  | 58.32 | 59.46 |  | 56.77 | 59.06 |  |
+
+### Rapport minus every other method, pooled over the three model sizes, full history, same ask rate
+
+| Method | Kind | CSR gain | 95% interval | p |
+| --- | --- | ---: | --- | ---: |
+| KnowNo | asks | +0.66 | [-0.30, 1.78] | 0.227 |
+| P(True) | asks | +0.98 | [0.11, 1.91] | 0.131 |
+| CLAM | asks | +1.18 | [-0.03, 2.36] | 0.173 |
+| Two-path disagreement | asks | +1.23 | [0.00, 2.44] | 0.173 |
+| Verbalized confidence | asks | +1.48 | [0.41, 2.65] | 0.052 |
+| Self-ask, shared memory | asks | +1.66* | [0.76, 2.60] | 0.010 |
+| Self-ask | asks | +1.78* | [0.69, 2.87] | 0.015 |
+| Confidence | asks | +1.81 | [0.37, 3.15] | 0.059 |
+| Semantic entropy | asks | +1.93* | [0.66, 3.33] | 0.033 |
+| VeriOS | asks | +2.00* | [0.60, 3.30] | 0.038 |
+| InquireMobile | asks | +2.25* | [0.57, 3.75] | 0.038 |
+| ProCoT | asks | +2.55* | [1.02, 4.13] | 0.015 |
+| Random asking | asks | +4.59* | [2.45, 6.72] | <0.001 |
+| Mobile-Agent-E | never asks | +3.70* | [1.10, 6.24] | 0.004 |
+| Personal RAG | never asks | +3.77* | [1.71, 5.60] | <0.001 |
+| MemoryBank | never asks | +5.17* | [2.73, 7.68] | <0.001 |
+| Generative Agents | never asks | +7.39* | [5.13, 9.45] | <0.001 |
+| HIM-Agent | never asks | +7.78* | [5.21, 10.22] | <0.001 |
+| LLM user profile | never asks | +11.27* | [8.81, 13.70] | <0.001 |
+| AWM | never asks | +16.87* | [13.78, 19.79] | <0.001 |
+
+CLAM on 2B asks more often than any budget of Rapport and is left out there. Holm's method within each kind.
 
 ### Rapport by ask budget, full history
 
 | Backbone | Budget | Asked % | CSR | First app right % | CSR per point | Tokens |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Qwen3-VL-2B | 0% | 0.00 | 48.01 | 75.25 | n/a | 3,438 |
-| Qwen3-VL-2B | 20% | 10.97 | 52.07 | 83.50 | 0.37 | 3,440 |
-| Qwen3-VL-2B | 30% | 16.65 | 53.68 | 86.51 | 0.28 | 3,441 |
-| Qwen3-VL-2B | 40% | 25.42 | 55.53 | 90.28 | 0.21 | 3,442 |
-| Qwen3-VL-2B | 50% | 34.97 | 56.17 | 91.96 | 0.07 | 3,444 |
-| Qwen3-VL-2B | 60% | 43.74 | 58.08 | 96.06 | 0.22 | 3,444 |
-| Qwen3-VL-2B | 70% | 56.90 | 58.23 | 96.77 | 0.01 | 3,448 |
-| Qwen3-VL-4B | 0% | 0.00 | 50.07 | 77.39 | n/a | 3,427 |
-| Qwen3-VL-4B | 20% | 8.77 | 53.05 | 83.20 | 0.34 | 3,428 |
-| Qwen3-VL-4B | 30% | 15.61 | 55.59 | 88.68 | 0.37 | 3,430 |
-| Qwen3-VL-4B | 40% | 24.52 | 56.70 | 90.93 | 0.12 | 3,432 |
-| Qwen3-VL-4B | 50% | 32.90 | 57.80 | 93.59 | 0.13 | 3,433 |
-| Qwen3-VL-4B | 60% | 46.71 | 58.91 | 95.90 | 0.08 | 3,435 |
-| Qwen3-VL-4B | 70% | 57.94 | 59.23 | 96.60 | 0.03 | 3,437 |
-| Qwen3-VL-8B | 0% | 0.00 | 49.80 | 76.75 | n/a | 3,434 |
-| Qwen3-VL-8B | 20% | 7.35 | 51.97 | 81.26 | 0.29 | 3,435 |
-| Qwen3-VL-8B | 30% | 14.45 | 55.29 | 88.11 | 0.47 | 3,437 |
-| Qwen3-VL-8B | 40% | 22.45 | 56.48 | 90.84 | 0.15 | 3,438 |
-| Qwen3-VL-8B | 50% | 32.39 | 57.96 | 94.02 | 0.15 | 3,440 |
-| Qwen3-VL-8B | 60% | 44.39 | 58.70 | 95.75 | 0.06 | 3,441 |
-| Qwen3-VL-8B | 70% | 58.06 | 58.99 | 96.25 | 0.02 | 3,444 |
+| Qwen3-VL-2B | 0% | 0.00 | 48.23 | 75.68 | n/a | 3,408 |
+| Qwen3-VL-2B | 20% | 10.84 | 52.05 | 83.22 | 0.35 | 3,410 |
+| Qwen3-VL-2B | 30% | 15.74 | 53.60 | 86.24 | 0.32 | 3,411 |
+| Qwen3-VL-2B | 40% | 25.68 | 55.54 | 90.43 | 0.20 | 3,412 |
+| Qwen3-VL-2B | 50% | 34.58 | 56.27 | 91.96 | 0.08 | 3,414 |
+| Qwen3-VL-2B | 60% | 41.42 | 57.71 | 95.16 | 0.21 | 3,414 |
+| Qwen3-VL-2B | 70% | 56.77 | 58.57 | 97.19 | 0.06 | 3,417 |
+| Qwen3-VL-4B | 0% | 0.00 | 50.31 | 77.74 | n/a | 3,397 |
+| Qwen3-VL-4B | 20% | 7.87 | 53.19 | 83.42 | 0.37 | 3,398 |
+| Qwen3-VL-4B | 30% | 15.48 | 55.84 | 89.03 | 0.35 | 3,399 |
+| Qwen3-VL-4B | 40% | 24.77 | 57.22 | 91.83 | 0.15 | 3,401 |
+| Qwen3-VL-4B | 50% | 33.03 | 58.11 | 94.00 | 0.11 | 3,403 |
+| Qwen3-VL-4B | 60% | 46.06 | 59.14 | 96.32 | 0.08 | 3,405 |
+| Qwen3-VL-4B | 70% | 58.32 | 59.46 | 97.03 | 0.03 | 3,407 |
+| Qwen3-VL-8B | 0% | 0.00 | 49.78 | 76.95 | n/a | 3,404 |
+| Qwen3-VL-8B | 20% | 7.23 | 52.32 | 82.04 | 0.35 | 3,405 |
+| Qwen3-VL-8B | 30% | 14.32 | 55.49 | 88.56 | 0.45 | 3,406 |
+| Qwen3-VL-8B | 40% | 22.97 | 56.66 | 91.32 | 0.13 | 3,408 |
+| Qwen3-VL-8B | 50% | 32.13 | 58.20 | 94.44 | 0.17 | 3,410 |
+| Qwen3-VL-8B | 60% | 42.97 | 58.76 | 95.89 | 0.05 | 3,411 |
+| Qwen3-VL-8B | 70% | 56.77 | 59.06 | 96.35 | 0.02 | 3,413 |
 
 The last but one column: CSR gained per percentage point of requests asked, from one budget to the next.
 
-### Gain of Rapport on three more backbones, full history, same ask rate
-
-| Gain over | InternVL3-8B | Gemma-3-12B | Qwen3-VL-32B |
-| --- | ---: | ---: | ---: |
-| Ask rate of self-ask, % | 40.00 | 25.42 | 38.84 |
-| Self-ask | +1.53 | +1.11 | +0.38 |
-| Confidence | +3.26* | +3.47* | +1.63* |
-| Random asking | +4.77* | +4.13* | +4.28* |
-| Verbalized confidence | +1.44 | +2.28* | n/a |
-| P(True) | +0.17 | +0.07 | +0.13 |
-| KnowNo | +0.39 | +0.43 | -0.26 |
-| HIM-Agent (never asks) | +7.36* | +5.03* | +4.33* |
-
-### Rapport minus self-ask at the same ask rate, full history, six backbones
+### Rapport minus self-ask at the same ask rate, full history, three model sizes
 
 | Backbone | CSR gain | 95% interval | p |
 | --- | ---: | --- | ---: |
-| Qwen3-VL-2B | +2.90* | [1.17, 4.61] | 0.002 |
-| Qwen3-VL-4B | +1.08 | [-0.61, 2.58] | 0.216 |
-| Qwen3-VL-8B | +1.09* | [0.09, 2.17] | 0.039 |
-| Qwen3-VL-32B | +0.38 | [-0.60, 1.37] | 0.456 |
-| InternVL3-8B | +1.53* | [0.29, 2.78] | 0.016 |
-| Gemma-3-12B | +1.11* | [0.00, 2.18] | 0.0496 |
-| All, pooled over users | +1.35* | [0.53, 2.16] | 0.001 |
+| Qwen3-VL-2B | +2.63* | [1.14, 4.15] | 0.002 |
+| Qwen3-VL-4B | +1.34 | [-0.35, 2.81] | 0.096 |
+| Qwen3-VL-8B | +1.38* | [0.36, 2.50] | 0.007 |
+| All, pooled over users | +1.78* | [0.69, 2.87] | 0.001 |
 
 Unadjusted p-values.
 
@@ -227,12 +238,12 @@ Unadjusted p-values.
 
 | Trigger | Extra LLM calls | CSR, 3 episodes | Tokens, 3 episodes | CSR, full | Tokens, full |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Self-ask | 0 | 56.76 | 3,602 | 55.99 | 4,807 |
-| P(True) | 1 | 57.95 | 3,591 | 56.85 | 4,783 |
-| KnowNo | 1 | 57.02 | 3,603 | 56.79 | 4,799 |
-| Verbalized confidence | 1 | n/a | n/a | 56.80 | 4,799 |
-| Semantic entropy | 5 | n/a | n/a | 56.21 | 20,589 |
-| Rapport | 0 | 57.69 | 2,835 | 57.07 | 3,432 |
+| Self-ask | 0 | 56.98 | 3,958 | 56.17 | 4,732 |
+| P(True) | 1 | 57.92 | 3,945 | 57.03 | 4,724 |
+| KnowNo | 1 | 57.47 | 3,961 | 56.96 | 4,739 |
+| Verbalized confidence | 1 | n/a | n/a | 57.44 | 4,741 |
+| Semantic entropy | 5 | n/a | n/a | 56.42 | 20,420 |
+| Rapport | 0 | 58.20 | 3,016 | 57.51 | 3,401 |
 
 ## What matters
 
@@ -240,128 +251,123 @@ Unadjusted p-values.
 
 | Gain of Rapport over | Qwen3-VL-2B | Qwen3-VL-4B | Qwen3-VL-8B |
 | --- | ---: | ---: | ---: |
-| No evolution (frozen) | +1.58* | +1.36* | +1.32* |
-| No rules | +1.64* | +1.14 | +1.21* |
-| No agent features, never ask | +0.64 | +1.72* | +1.40* |
-| No memory features, never ask | +0.51 | +0.55 | +0.76 |
-| No context features, never ask | -0.04 | +0.22 | +0.14 |
-| No agent features, asking | +0.75 | +1.50 | +1.34 |
-| No memory features, asking | +0.47 | +0.37 | +0.52 |
-| No context features, asking | +0.05 | -0.38 | +0.12 |
+| No evolution (frozen) | +4.36* | +3.25* | +2.70* |
+| No rules | +0.07 | +0.12 | +0.11 |
+| No memory growth | +2.61* | +1.82* | +1.46* |
+| No agent features, never ask | +0.67 | +1.60* | +1.14 |
+| No memory features, never ask | +0.78 | +0.37 | +0.79 |
+| No context features, never ask | +0.14 | +0.23 | +0.03 |
+| No agent features, asking | +0.87 | +1.63* | +1.39 |
+| No memory features, asking | +0.91 | +0.46 | +0.71 |
+| No context features, asking | +0.09 | -0.19 | +0.30 |
 
-The first two rows: new users with three past episodes.
+The first three rows: new users with three past episodes.
 
 ### Predicting the first app without asking (Qwen3-VL-4B)
 
 | Predictor | First app right %, full | CSR, full | First app right %, 3 episodes | CSR, 3 episodes |
 | --- | ---: | ---: | ---: | ---: |
-| Most used app | 20.80 | 23.85 | 12.64 | 20.23 |
-| Last used app | 16.40 | 22.11 | 16.40 | 22.11 |
-| Nearest past episode | 62.08 | 43.06 | 15.38 | 21.36 |
-| Ranker without the agent | 73.49 | 48.35 | n/a | n/a |
-| Agent, plain retrieval | 69.56 | 46.57 | n/a | n/a |
-| Agent, our memory | 77.63 | 50.13 | 49.75 | 36.95 |
-| Rapport, never asks | 77.39 | 50.07 | 48.14 | 36.19 |
+| Most used app | 22.52 | 24.75 | 17.60 | 22.50 |
+| Last used app | 18.07 | 23.13 | 18.07 | 23.13 |
+| Nearest past episode | 63.10 | 43.78 | 30.57 | 28.93 |
+| Ranker without the agent | 74.21 | 48.71 | n/a | n/a |
+| Agent, plain retrieval | 69.31 | 46.49 | n/a | n/a |
+| Agent, our memory, fixed | 75.17 | 48.94 | 47.67 | 35.63 |
+| Agent, our memory, growing | 78.24 | 50.46 | 56.69 | 40.07 |
+| Rapport, never asks | 77.74 | 50.31 | 56.19 | 39.93 |
 
 ### How much of a perfect trigger's gain is reached at the ask rate of self-ask
 
 | Backbone | History | Ask rate % | CSR, oracle | Rapport reaches % | Self-ask reaches % |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Qwen3-VL-2B | full | 29.16 | 60.00 | 64.85 | 40.69 |
-| Qwen3-VL-2B | 3 episodes | 70.58 | 60.00 | 88.44 | 80.83 |
-| Qwen3-VL-4B | full | 27.35 | 60.92 | 64.58 | 54.60 |
-| Qwen3-VL-4B | 3 episodes | 63.35 | 60.92 | 86.96 | 83.20 |
-| Qwen3-VL-8B | full | 30.58 | 60.86 | 71.32 | 61.47 |
-| Qwen3-VL-8B | 3 episodes | 65.94 | 60.86 | 89.23 | 87.46 |
+| Qwen3-VL-2B | full | 26.84 | 60.00 | 62.92 | 40.59 |
+| Qwen3-VL-2B | 3 episodes | 62.19 | 60.00 | 89.29 | 77.67 |
+| Qwen3-VL-4B | full | 27.48 | 60.92 | 67.93 | 55.30 |
+| Qwen3-VL-4B | 3 episodes | 55.48 | 60.92 | 87.05 | 81.24 |
+| Qwen3-VL-8B | full | 30.45 | 60.86 | 73.43 | 60.98 |
+| Qwen3-VL-8B | 3 episodes | 61.03 | 60.86 | 89.57 | 83.06 |
 
 ### Every pre-registered comparison (Holm-adjusted p)
 
 | Rapport minus | Gain, 2B | p | Users +/- | Gain, 4B | p | Users +/- | Gain, 8B | p | Users +/- |
 | --- | ---: | ---: | --- | ---: | ---: | --- | ---: | ---: | --- |
-| H1: self-ask | +2.90* | 0.006 | 38/14 | +1.08 | 0.210 | 26/14 | +1.09 | 0.089 | 20/15 |
-| H2: 3 episodes, frozen | +1.58* | <0.001 | 23/8 | +1.36* | 0.002 | 27/6 | +1.32* | <0.001 | 29/6 |
-| Self-ask (first app right) | +5.09* | 0.049 | 35/16 | +1.62 | 1.000 | 25/14 | +1.99 | 0.415 | 21/13 |
-| Self-ask, shared memory | +2.36 | 0.080 | 31/19 | +1.41 | 0.291 | 23/16 | n/a | n/a | n/a |
-| Confidence | +2.28 | 0.135 | 39/17 | +0.79 | 1.000 | 25/18 | +1.71 | 0.447 | 33/11 |
-| Random asking | +6.68* | <0.001 | 50/13 | +4.74* | <0.001 | 40/9 | +5.09* | <0.001 | 47/6 |
-| Two-path disagreement | +2.41 | 0.073 | 32/14 | +0.73 | 1.000 | 24/20 | +1.16 | 0.825 | 26/21 |
-| VeriOS | n/a | n/a | n/a | +0.57 | 1.000 | 34/18 | +1.27 | 0.918 | 28/19 |
-| InquireMobile | +3.72* | 0.027 | 42/17 | +0.72 | 1.000 | 31/15 | +2.88* | 0.031 | 32/16 |
-| Memory support only | n/a | n/a | n/a | -0.13 | 1.000 | 18/13 | n/a | n/a | n/a |
-| Frozen | -0.24 | 0.574 | 14/10 | +0.02 | 1.000 | 19/10 | +0.11 | 1.000 | 15/10 |
-| No rules | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| Self-ask trigger, our ranker | +1.47 | 0.371 | 23/19 | +2.35* | 0.024 | 28/15 | n/a | n/a | n/a |
-| Never ask: same memory, no ranker | +1.67 | 0.574 | 34/16 | -0.05 | 1.000 | 21/15 | +0.22 | 1.000 | 18/13 |
-| Never ask: personal RAG | +4.42* | 0.005 | 48/16 | +3.51 | 0.061 | 42/14 | +2.22 | 0.499 | 41/13 |
-| Never ask: LLM arbiter | +3.17* | 0.049 | 37/19 | +1.46 | 1.000 | 36/14 | +2.75 | 0.131 | 39/11 |
-| 3 episodes: self-ask | +2.01 | 0.135 | 22/19 | +0.93 | 1.000 | 18/22 | +0.47 | 1.000 | 15/29 |
-| 10 episodes: frozen | +0.81* | 0.003 | 28/8 | +0.62* | 0.013 | 25/7 | +0.83* | <0.001 | 26/5 |
-| 10 episodes: self-ask | +1.20 | 0.574 | 26/17 | +0.49 | 1.000 | 18/24 | -0.28 | 1.000 | 9/32 |
-| 3 episodes, never ask: growing memory | +1.50 | 0.135 | 17/6 | -0.76 | 1.000 | 5/6 | -0.49 | 1.000 | 6/9 |
-| 3 episodes, never ask: growing minus fixed memory | -0.12 | 0.710 | 10/7 | +0.68 | 1.000 | 4/2 | +0.61* | 0.023 | 13/2 |
+| H1: self-ask | +2.63* | 0.004 | 37/16 | +1.34 | 0.100 | 28/9 | +1.38* | 0.019 | 23/14 |
+| H2: 3 episodes, frozen | +4.80* | <0.001 | 67/10 | +4.41* | <0.001 | 68/8 | +2.70* | <0.001 | 31/14 |
+| Self-ask (first app right) | +5.06* | 0.015 | 36/14 | +1.99 | 1.000 | 26/9 | +2.74 | 0.070 | 23/13 |
+| Self-ask, shared memory | +2.09 | 0.082 | 30/16 | +1.49 | 0.121 | 24/13 | n/a | n/a | n/a |
+| Confidence | +2.49 | 0.082 | 38/20 | +1.05 | 1.000 | 29/16 | +1.89 | 0.260 | 34/14 |
+| Random asking | +5.42* | 0.003 | 49/15 | +3.90* | 0.005 | 40/10 | +4.44* | 0.001 | 47/8 |
+| Two-path disagreement | +2.02 | 0.405 | 32/18 | +1.13 | 1.000 | 27/20 | +0.53 | 1.000 | 28/22 |
+| VeriOS | n/a | n/a | n/a | +0.48 | 1.000 | 34/18 | +1.62 | 0.511 | 35/17 |
+| InquireMobile | +3.55* | 0.029 | 44/15 | +0.83 | 1.000 | 29/16 | +2.37* | 0.044 | 34/18 |
+| Memory support only | n/a | n/a | n/a | +0.01 | 1.000 | 22/12 | n/a | n/a | n/a |
+| Frozen | +0.26 | 0.665 | 29/8 | +0.31 | 1.000 | 12/8 | +0.33 | 1.000 | 20/7 |
+| No rules | -0.25 | 0.665 | 13/5 | n/a | n/a | n/a | n/a | n/a | n/a |
+| Self-ask trigger, our ranker | +1.37 | 0.403 | 22/18 | +2.71* | 0.003 | 29/11 | n/a | n/a | n/a |
+| Never ask: same memory, no ranker | +1.82 | 0.405 | 30/15 | -0.16 | 1.000 | 17/17 | +0.10 | 1.000 | 17/12 |
+| Never ask: personal RAG | +5.26* | 0.001 | 50/12 | +3.81* | 0.022 | 44/14 | +2.23 | 0.511 | 41/15 |
+| Never ask: LLM arbiter | +3.89* | <0.001 | 41/13 | +1.63 | 1.000 | 35/14 | +2.57 | 0.094 | 38/13 |
+| 3 episodes: self-ask | +2.66* | 0.007 | 28/17 | +1.22 | 0.461 | 22/17 | +1.34 | 0.511 | 17/26 |
+| 10 episodes: frozen | +1.53* | 0.003 | 28/9 | +1.40* | 0.010 | 26/10 | +1.41* | <0.001 | 31/8 |
+| 10 episodes: self-ask | +2.05 | 0.063 | 26/9 | +0.87 | 1.000 | 18/21 | +0.61 | 1.000 | 14/12 |
+| 3 episodes, never ask: growing memory | +2.21* | 0.008 | 24/8 | -0.14 | 1.000 | 11/6 | +0.76 | 1.000 | 17/3 |
+| 3 episodes, never ask: growing minus fixed memory | +3.36* | <0.001 | 41/9 | +4.44* | <0.001 | 41/4 | +5.08* | <0.001 | 47/7 |
 
-n/a: the ask rates cannot be matched within the registered budgets. In the recorded runs on the AndroidIntent test split only the answers carried over; finished episodes did not join the memory. Rows about memory growth therefore compare equal memories and say nothing about growth.
+n/a: the ask rates cannot be matched within the registered budgets.
 
 ### Comparisons and ablations added after the pre-registered run (Holm-adjusted p)
 
 | Rapport minus | Gain, 2B | p | Gain, 4B | p | Gain, 8B | p |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Self-ask | +2.90* | 0.024 | +1.08 | 1.000 | +1.09 | 0.271 |
-| Self-ask, shared memory | +2.36 | 0.074 | +1.41 | 0.268 | +1.31 | 0.128 |
-| Confidence | +2.28 | 0.131 | +0.79 | 1.000 | +1.71 | 0.271 |
-| Random asking | +6.68* | 0.001 | +4.74* | 0.001 | +5.09* | 0.001 |
-| Two-path disagreement | +2.41 | 0.054 | +0.73 | 1.000 | +1.16 | 0.351 |
-| InquireMobile | +3.72* | 0.022 | +0.72 | 1.000 | +2.88* | 0.029 |
-| VeriOS | +3.78* | 0.002 | +0.57 | 1.000 | +1.27 | 0.351 |
-| CLAM | n/a | n/a | +0.07 | 1.000 | +1.98 | 0.054 |
-| ProCoT | +1.79 | 0.389 | +2.24 | 0.168 | +3.62* | 0.004 |
-| Self-ask trigger, our ranker | +1.47 | 0.305 | +2.35* | 0.029 | +1.73 | 0.074 |
-| Verbalized confidence | +1.91 | 0.169 | +0.28 | 1.000 | +2.40* | 0.016 |
-| P(True) | +0.92 | 0.491 | +0.22 | 1.000 | +1.01 | 0.351 |
-| Semantic entropy | +2.68 | 0.111 | +0.86 | 1.000 | +2.33* | 0.019 |
-| KnowNo | +0.58 | 0.491 | +0.29 | 1.000 | +0.50 | 0.351 |
-| Memory support only | n/a | n/a | -0.13 | 1.000 | n/a | n/a |
-| Generative Agents (never asks) | +8.16* | <0.001 | +8.68* | <0.001 | +8.75* | <0.001 |
-| MemoryBank (never asks) | +8.37* | <0.001 | +5.22* | 0.001 | +3.78 | 0.098 |
-| LLM user profile (never asks) | +13.48* | <0.001 | +10.76* | <0.001 | +10.27* | <0.001 |
-| HIM-Agent (never asks) | +11.73* | <0.001 | +5.90* | 0.001 | +5.84* | 0.003 |
-| Mobile-Agent-E (never asks) | +4.60* | 0.006 | +2.86 | 0.090 | +2.78 | 0.110 |
-| AWM (never asks) | +18.13* | <0.001 | +15.23* | <0.001 | +16.61* | <0.001 |
-| Personal RAG (never asks) | +4.42* | 0.002 | +3.51* | 0.018 | +2.22 | 0.124 |
-| Same memory, no ranker (never asks) | +1.67 | 0.144 | -0.05 | 0.959 | +0.22 | 0.804 |
-| LLM arbiter (never asks) | +3.17* | 0.007 | +1.46 | 0.296 | +2.75 | 0.056 |
-| Rapport, frozen | -0.24 | 1.000 | +0.02 | 1.000 | +0.11 | 1.000 |
-| Rapport, without rules | n/a | n/a | n/a | n/a | n/a | n/a |
-| Rapport, without growth | -0.05 | 1.000 | -0.02 | 1.000 | +0.02 | 1.000 |
-| Rapport, rules only stop the question | -0.12 | 1.000 | -0.08 | 1.000 | +0.06 | 1.000 |
-| Rapport, rules only shown to the agent | -0.13 | 1.000 | +0.01 | 1.000 | +0.09 | 1.000 |
-| Rapport, without agent features | +0.75 | 1.000 | +1.50 | 0.078 | +1.34 | 0.099 |
-| Rapport, without context features | +0.05 | 1.000 | -0.38 | 0.071 | +0.12 | 1.000 |
-| Rapport, without memory features | +0.47 | 1.000 | +0.37 | 1.000 | +0.52 | 1.000 |
-| Rapport, without agent features, never ask | +0.64 | 0.701 | +1.72* | 0.001 | +1.40* | 0.013 |
-| Rapport, without context features, never ask | -0.04 | 1.000 | +0.22 | 0.576 | +0.14 | 1.000 |
-| Rapport, without memory features, never ask | +0.51 | 1.000 | +0.55 | 1.000 | +0.76 | 1.000 |
-| 3 episodes: Rapport, frozen | +1.58* | 0.006 | +1.36* | 0.022 | +1.32* | 0.004 |
-| 3 episodes: Rapport, without rules | +1.64* | 0.005 | +1.14 | 0.058 | +1.21* | 0.004 |
-| 3 episodes: Rapport, without growth | +0.11 | 1.000 | +0.08 | 1.000 | +0.08* | 0.001 |
-
-In the recorded runs on the AndroidIntent test split only the answers carried over; finished episodes did not join the memory. Rows about memory growth therefore compare equal memories and say nothing about growth.
+| Self-ask | +2.63* | 0.020 | +1.34 | 1.000 | +1.38 | 0.052 |
+| Self-ask, shared memory | +2.09 | 0.114 | +1.49 | 0.118 | +1.40* | 0.037 |
+| Confidence | +2.49 | 0.111 | +1.05 | 1.000 | +1.89 | 0.110 |
+| Random asking | +5.42* | 0.005 | +3.90* | 0.004 | +4.44* | 0.001 |
+| Two-path disagreement | +2.02 | 0.419 | +1.13 | 1.000 | +0.53 | 0.502 |
+| InquireMobile | +3.55* | 0.031 | +0.83 | 1.000 | +2.37* | 0.031 |
+| VeriOS | +3.90* | 0.003 | +0.48 | 1.000 | +1.62 | 0.200 |
+| CLAM | n/a | n/a | +0.10 | 1.000 | +2.25* | 0.004 |
+| ProCoT | +1.71 | 0.419 | +2.23 | 0.084 | +3.71* | 0.001 |
+| Self-ask trigger, our ranker | +1.37 | 0.419 | +2.71* | 0.003 | +2.06* | 0.004 |
+| Verbalized confidence | +2.13 | 0.193 | +0.07 | 1.000 | +2.25* | 0.037 |
+| P(True) | +1.16 | 0.419 | +0.48 | 1.000 | +1.31 | 0.052 |
+| Semantic entropy | +2.28 | 0.193 | +1.09 | 1.000 | +2.40* | 0.004 |
+| KnowNo | +0.78 | 0.419 | +0.55 | 1.000 | +0.65 | 0.328 |
+| Memory support only | n/a | n/a | +0.01 | 1.000 | n/a | n/a |
+| Generative Agents (never asks) | +6.82* | <0.001 | +8.50* | <0.001 | +6.84* | <0.001 |
+| MemoryBank (never asks) | +7.23* | <0.001 | +4.12* | 0.021 | +4.16* | 0.045 |
+| LLM user profile (never asks) | +12.89* | <0.001 | +11.81* | <0.001 | +9.10* | <0.001 |
+| HIM-Agent (never asks) | +10.67* | <0.001 | +6.48* | <0.001 | +6.18* | <0.001 |
+| Mobile-Agent-E (never asks) | +4.49* | 0.005 | +3.63* | 0.031 | +2.98 | 0.085 |
+| AWM (never asks) | +18.48* | <0.001 | +15.61* | <0.001 | +16.52* | <0.001 |
+| Personal RAG (never asks) | +5.26* | <0.001 | +3.81* | 0.008 | +2.23 | 0.129 |
+| Same memory, no ranker (never asks) | +1.82 | 0.118 | -0.16 | 0.885 | +0.10 | 0.913 |
+| LLM arbiter (never asks) | +3.89* | <0.001 | +1.63 | 0.258 | +2.57* | 0.045 |
+| Rapport, frozen | +0.26 | 1.000 | +0.31 | 0.874 | +0.33 | 1.000 |
+| Rapport, without rules | -0.25 | 1.000 | n/a | n/a | n/a | n/a |
+| Rapport, without growth | +0.26 | 1.000 | +0.30 | 0.231 | +0.27 | 0.083 |
+| Rapport, rules only stop the question | -0.22 | 1.000 | -0.06 | 1.000 | +0.09 | 1.000 |
+| Rapport, rules only shown to the agent | -0.19 | 1.000 | -0.02 | 1.000 | +0.01 | 1.000 |
+| Rapport, without agent features | +0.87 | 1.000 | +1.63* | 0.015 | +1.39 | 0.051 |
+| Rapport, without context features | +0.09 | 1.000 | -0.19 | 1.000 | +0.30 | 1.000 |
+| Rapport, without memory features | +0.91 | 0.939 | +0.46 | 0.874 | +0.71 | 0.498 |
+| Rapport, without agent features, never ask | +0.67 | 0.539 | +1.60* | 0.005 | +1.14 | 0.299 |
+| Rapport, without context features, never ask | +0.14 | 1.000 | +0.23 | 0.523 | +0.03 | 1.000 |
+| Rapport, without memory features, never ask | +0.78 | 1.000 | +0.37 | 1.000 | +0.79 | 0.881 |
+| 3 episodes: Rapport, frozen | +4.36* | 0.001 | +3.25* | 0.001 | +2.70* | 0.001 |
+| 3 episodes: Rapport, without rules | +0.07 | 1.000 | +0.12 | 0.874 | +0.11 | 1.000 |
+| 3 episodes: Rapport, without growth | +2.61* | 0.004 | +1.82* | 0.005 | +1.46* | 0.004 |
 
 ### Evolving Rapport minus other evolving triggers for new users
 
 | History | Backbone | Self-ask | Confidence | P(True) | KnowNo |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 3 episodes | Qwen3-VL-2B | +2.01 | +0.36 | +0.27 | -0.82 |
-| 3 episodes | Qwen3-VL-4B | +0.93 | +0.45 | -0.26 | +0.67 |
-| 3 episodes | Qwen3-VL-8B | +0.47 | +0.24 | -0.89* | -1.02 |
-| 3 episodes | Qwen3-VL-32B | -0.39 | +0.28 | -0.35 | +0.37 |
-| 3 episodes | InternVL3-8B | -0.34 | n/a | -0.46 | -0.44 |
-| 3 episodes | Gemma-3-12B | -0.02 | +1.72 | -0.17 | +0.57 |
-| 10 episodes | Qwen3-VL-2B | +1.20 | +0.34 | +1.07 | -0.35 |
-| 10 episodes | Qwen3-VL-4B | +0.47 | +1.37 | -0.73 | -0.49 |
-| 10 episodes | Qwen3-VL-8B | -0.28 | -0.17 | -0.30 | -1.57* |
-| 10 episodes | InternVL3-8B | -0.47 | n/a | -0.34 | -0.64 |
-| 10 episodes | Gemma-3-12B | +0.50 | +2.40* | +0.48 | +0.08 |
+| 3 episodes | Qwen3-VL-2B | +2.66* | +1.54 | +0.83 | -0.69 |
+| 3 episodes | Qwen3-VL-4B | +1.22 | +1.42 | +0.28 | +0.73 |
+| 3 episodes | Qwen3-VL-8B | +1.34 | +1.12 | -0.32 | -1.10* |
+| 10 episodes | Qwen3-VL-2B | +2.05 | +1.15 | +1.52 | -0.74 |
+| 10 episodes | Qwen3-VL-4B | +0.86 | +2.28* | -0.38 | -0.09 |
+| 10 episodes | Qwen3-VL-8B | +0.61 | +0.59 | -0.04 | -1.36* |
 
 ## Robustness
 
@@ -369,13 +375,13 @@ In the recorded runs on the AndroidIntent test split only the answers carried ov
 
 | Condition | vs self-ask, 2B | vs self-ask, 4B | vs self-ask, 8B | vs frozen, 2B | vs frozen, 4B | vs frozen, 8B |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Clean | +2.90* | +1.08 | +1.09* | +1.58* | +1.36* | +1.32* |
-| 2 time chunks | +2.94* | +1.27 | +1.61* | +1.34* | +1.12* | +1.15* |
-| 8 time chunks | +3.27* | +1.27 | +1.06 | +1.84* | +1.55* | +1.52* |
-| 10% wrong answers | +3.16* | +1.17 | +0.22 | +1.83* | +0.87 | +0.36 |
-| 20% wrong answers | +4.28* | +1.31 | +1.36 | +1.45 | -0.35 | +0.95 |
-| 30% wrong answers | +3.27* | +1.34 | +0.74 | +1.55 | -0.40 | -0.03 |
-| 20% unanswered | +4.66* | +1.15 | +1.44 | +2.14* | -0.52 | +1.09 |
+| Clean | +2.63* | +1.34 | +1.38* | +4.36* | +3.25* | +2.70* |
+| 2 time chunks | +3.17* | +1.61 | +1.73* | +3.32* | +2.50* | +2.24* |
+| 8 time chunks | +2.67* | +1.09 | +1.41* | +4.70* | +3.89* | +3.30* |
+| 10% wrong answers | +3.62* | +2.73* | +2.74* | +3.60* | +4.03* | +2.67* |
+| 20% wrong answers | +4.04* | +2.17* | +2.83* | +3.65* | +3.04* | +2.63 |
+| 30% wrong answers | +4.13* | +2.63* | +1.95 | +3.87* | +2.33* | +2.73 |
+| 20% unanswered | +2.97* | +3.03* | +0.51 | +3.84* | +3.76* | +3.68* |
 
 First three columns: Rapport minus self-ask, full history. Last three: evolving minus frozen, three past episodes. Unadjusted.
 
@@ -383,11 +389,11 @@ First three columns: Rapport minus self-ask, full history. Last three: evolving 
 
 | Condition | Rapport minus self-ask | 95% interval | 3 episodes: evolving minus frozen | 95% interval | 3 episodes: replace contradicted rules | 95% interval | 3 episodes: need two equal answers | 95% interval |
 | --- | ---: | --- | ---: | --- | ---: | --- | ---: | --- |
-| Clean | +1.08 | [-0.61, 2.58] | +1.36* | [0.55, 2.24] | +0.01 | [-0.15, 0.18] | -1.19* | [-1.93, -0.57] |
-| 10% wrong answers | +1.19 | [-0.25, 2.55] | +0.97 | [-0.09, 2.06] | -0.26 | [-1.42, 0.72] | -1.25* | [-2.28, -0.28] |
-| 20% wrong answers | +0.82 | [-0.92, 2.42] | -0.11 | [-1.47, 1.28] | +0.80 | [-0.21, 1.80] | +0.51 | [-0.76, 1.82] |
-| 30% wrong answers | +1.65* | [0.12, 3.24] | -0.49 | [-1.92, 0.86] | +0.91 | [-0.11, 1.94] | +0.97 | [-0.25, 2.22] |
-| 20% unanswered | +0.91 | [-0.72, 2.34] | +0.65 | [-0.65, 1.92] | +0.29 | [-0.58, 1.20] | +0.05 | [-1.10, 1.30] |
+| Clean | +1.34 | [-0.35, 2.81] | +3.25* | [2.04, 4.63] | +0.01 | [-0.07, 0.11] | -0.12 | [-0.29, 0.05] |
+| 10% wrong answers | +1.98* | [0.54, 3.35] | +3.23* | [2.00, 4.55] | +0.06 | [-0.63, 0.72] | -0.67 | [-1.60, 0.22] |
+| 20% wrong answers | +1.83* | [0.53, 3.17] | +3.33* | [1.92, 4.85] | +0.11 | [-0.92, 1.07] | -0.78 | [-1.85, 0.23] |
+| 30% wrong answers | +1.45* | [0.15, 2.76] | +3.18* | [1.71, 4.60] | -0.21 | [-1.74, 1.31] | -0.78 | [-2.06, 0.43] |
+| 20% unanswered | +2.26* | [0.96, 3.60] | +4.08* | [2.72, 5.51] | +0.05 | [-0.86, 0.90] | -0.61 | [-1.58, 0.32] |
 
 Unadjusted.
 
@@ -395,54 +401,48 @@ Unadjusted.
 
 | Setting | Value | Full history | 3 episodes | 10 episodes |
 | --- | --- | --- | --- | --- |
-| Gate (episodes) | 0 | 55.58 (15.7%) | 57.41 (68.0%) | 57.14 (59.1%) |
-| Gate (episodes) | 10 | 55.57 (15.6%) | 59.31 (72.9%) | 57.14 (59.1%) |
-| Gate (episodes) | 20 | 55.59 (15.9%) | 59.30 (72.6%) | 58.23 (56.9%) |
-| Gate (episodes) | 40 (default) | 55.59 (15.6%) | 59.29 (72.6%) | 58.28 (57.2%) |
-| Gate (episodes) | 80 | 55.51 (16.0%) | 59.30 (72.9%) | 58.28 (57.0%) |
-| Gate (episodes) | inf | 55.67 (15.9%) | 59.30 (72.0%) | 57.86 (55.4%) |
-| Rule match (cosine) | 0.65 | 55.42 (15.5%) | 59.15 (69.5%) | n/a |
-| Rule match (cosine) | 0.70 | 55.34 (15.1%) | 59.28 (71.4%) | n/a |
-| Rule match (cosine) | 0.75 (default) | 55.59 (15.6%) | 59.29 (72.6%) | 58.28 (57.2%) |
-| Rule match (cosine) | 0.80 | 55.60 (15.6%) | 59.44 (74.7%) | n/a |
-| Rule match (cosine) | 0.85 | 55.57 (15.5%) | 59.49 (75.9%) | n/a |
-| Recalled episodes | 3 | 55.65 (16.6%) | 59.34 (73.3%) | n/a |
-| Recalled episodes | 5 (default) | 55.59 (15.6%) | 59.29 (72.6%) | 58.28 (57.2%) |
-| Recalled episodes | 10 | 55.42 (15.2%) | 59.30 (72.8%) | n/a |
+| Gate (episodes) | 0 | 55.84 (15.6%) | 57.86 (60.5%) | 57.58 (53.3%) |
+| Gate (episodes) | 10 | 55.84 (15.6%) | 59.20 (63.0%) | 57.58 (53.3%) |
+| Gate (episodes) | 20 | 55.84 (15.6%) | 59.22 (62.3%) | 58.47 (52.6%) |
+| Gate (episodes) | 40 (default) | 55.84 (15.5%) | 59.27 (62.6%) | 58.50 (52.4%) |
+| Gate (episodes) | 80 | 55.84 (15.9%) | 59.27 (62.6%) | 58.50 (52.4%) |
+| Gate (episodes) | inf | 55.92 (15.0%) | 59.20 (61.3%) | 58.44 (50.8%) |
+| Rule match (cosine) | 0.65 | 55.68 (15.2%) | 59.13 (61.0%) | n/a |
+| Rule match (cosine) | 0.70 | 55.72 (15.2%) | 59.09 (61.3%) | n/a |
+| Rule match (cosine) | 0.75 (default) | 55.84 (15.5%) | 59.27 (62.6%) | 58.50 (52.4%) |
+| Rule match (cosine) | 0.80 | 55.84 (15.7%) | 59.38 (63.2%) | n/a |
+| Rule match (cosine) | 0.85 | 55.82 (15.6%) | 59.39 (63.6%) | n/a |
+| Recalled episodes | 3 | 55.81 (16.4%) | 59.33 (63.1%) | n/a |
+| Recalled episodes | 5 (default) | 55.84 (15.5%) | 59.27 (62.6%) | 58.50 (52.4%) |
+| Recalled episodes | 10 | 55.71 (14.7%) | 59.28 (63.0%) | n/a |
 
 ### Rapport+: one extra LLM call for self-evaluation
 
 | Backbone | History | Ask rate % | vs Rapport | vs P(True) | vs self-ask | Tokens, Rapport+ | Tokens, Rapport |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3-VL-2B | full | 29.16 | +0.06 | +0.98 | +2.96* | 4,793 | 3,442 |
-| Qwen3-VL-2B | 3 episodes | 70.58 | +0.31* | +0.58 | +2.31* | 3,602 | 2,849 |
-| Qwen3-VL-4B | full | 27.35 | +0.40 | +0.62 | +1.48 | 4,782 | 3,432 |
-| Qwen3-VL-4B | 3 episodes | 63.35 | +0.15 | -0.11 | +1.08 | 3,591 | 2,835 |
-| Qwen3-VL-8B | full | 30.58 | -0.17 | +0.84 | +0.92 | 4,789 | 3,440 |
-| Qwen3-VL-8B | 3 episodes | 65.94 | +0.27 | -0.62* | +0.73 | 3,601 | 2,848 |
-| Qwen3-VL-32B | full | 38.84 | -0.17 | -0.03 | +0.22 | 4,797 | 3,445 |
-| Qwen3-VL-32B | 3 episodes | 68.26 | -0.03 | -0.39 | -0.42* | 3,607 | 2,855 |
-| InternVL3-8B | full | 40.00 | -0.24 | -0.07 | +1.29 | 6,629 | 5,258 |
-| InternVL3-8B | 3 episodes | 73.94 | +0.04 | -0.42 | -0.29 | 5,433 | 4,659 |
-| Gemma-3-12B | full | 25.42 | +0.01 | +0.08 | +1.13 | 4,186 | 2,821 |
-| Gemma-3-12B | 3 episodes | 65.42 | -0.30 | -0.47 | -0.32 | 2,989 | 2,225 |
+| Qwen3-VL-2B | full | 26.84 | +0.01 | +1.18 | +2.64* | 4,733 | 3,412 |
+| Qwen3-VL-2B | 3 episodes | 62.19 | +0.04 | +0.87 | +2.69* | 3,957 | 3,027 |
+| Qwen3-VL-4B | full | 27.48 | +0.41 | +0.89 | +1.75 | 4,723 | 3,401 |
+| Qwen3-VL-4B | 3 episodes | 55.48 | +0.11 | +0.39 | +1.33* | 3,946 | 3,016 |
+| Qwen3-VL-8B | full | 30.45 | -0.26 | +1.06* | +1.12 | 4,729 | 3,410 |
+| Qwen3-VL-8B | 3 episodes | 61.03 | +0.02 | -0.30 | +1.36 | 3,954 | 3,024 |
 
 ### What one more point of first-app accuracy is worth in CSR
 
 | Backbone | Methods | Slope |
 | --- | ---: | ---: |
-| Qwen3-VL-2B | 87 | 0.476 |
-| Qwen3-VL-4B | 97 | 0.476 |
-| Qwen3-VL-8B | 87 | 0.475 |
+| Qwen3-VL-2B | 87 | 0.473 |
+| Qwen3-VL-4B | 97 | 0.477 |
+| Qwen3-VL-8B | 87 | 0.476 |
 
 ### Gain over self-ask by how often the agent is wrong for a user
 
 | Backbone | Fewest errors | Middle | Most errors | Spearman | p |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Qwen3-VL-2B | 0.03 | 3.39 | 5.19 | 0.35 | 0.002 |
-| Qwen3-VL-4B | -0.16 | 0.99 | 2.37 | 0.25 | 0.021 |
-| Qwen3-VL-8B | -0.03 | 0.48 | 2.76 | 0.07 | 0.505 |
-| Pooled | n/a | n/a | n/a | 0.25 | <0.001 |
+| Qwen3-VL-2B | -0.33 | 2.06 | 6.03 | 0.33 | 0.003 |
+| Qwen3-VL-4B | 0.05 | 0.62 | 3.28 | 0.38 | <0.001 |
+| Qwen3-VL-8B | 0.08 | 1.35 | 2.66 | 0.16 | 0.157 |
+| Pooled | n/a | n/a | n/a | 0.30 | <0.001 |
 
 ## Second dataset
 
@@ -522,7 +522,7 @@ n/a: self-ask asks more often than the largest budget. Here every finished searc
 | Rapport | +3.62* | +1.35* | +1.87* |
 | Without the gate | +3.81* | +1.35* | +1.88* |
 
-Used to choose the design; the test split was opened once afterwards.
+Used to choose the design, before any run on the test split.
 
 ### How many users the ranker needs (validation split, tested on users it has not seen)
 
